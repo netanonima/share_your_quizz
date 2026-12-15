@@ -94,10 +94,9 @@ export class MediasService {
       ffmpeg(currentAudioFilePath)
         .output(newAudioFilePath)
         .on('end', () => {
-          require('fs').unlink(currentAudioFilePath, (err) => {
-            if (err) reject(err);
-            else resolve();
-          });
+          fs.unlink(currentAudioFilePath)
+            .then(() => resolve())
+            .catch(reject);
         })
         .on('error', (err) => {
           reject(err);
