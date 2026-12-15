@@ -16,6 +16,7 @@ import { ForgotPasswordRetrieveDto } from 'users/dto/forgot-password-retrieve.dt
 import moment from 'moment';
 import { ConfigService } from '@nestjs/config';
 import { ConfirmAccountDto } from 'users/dto/confirm-account.dto';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class UsersService {
@@ -32,7 +33,7 @@ export class UsersService {
     user.password = await this.hashPassword(createUserDto.password);
     user.email = createUserDto.email;
     user.language = createUserDto.language;
-    user.confirmation_token = Math.random().toString(36).slice(2);
+    user.confirmation_token = this.generateToken();
     user.confirm_before = moment()
       .add(this.config.get('HOURS_FOR_ACCOUNT_CONFIRMATION'), 'hours')
       .toDate();
@@ -116,7 +117,7 @@ export class UsersService {
       );
     }
 
-    user.confirmation_token = Math.random().toString(36).slice(2);
+    user.confirmation_token = this.generateToken();
     user.confirm_before = moment()
       .add(this.config.get('MINUTES_FOR_PASSWORD_RESET'), 'minutes')
       .toDate();
@@ -161,15 +162,8 @@ export class UsersService {
     }
 
     user.password = await this.hashPassword(forgotPasswordDto.password);
-    if (user.account_confirmed_on === null) {
-      user.confirmation_token = Math.random().toString(36).slice(2);
-      user.confirm_before = moment()
-        .add(this.config.get('HOURS_FOR_ACCOUNT_CONFIRMATION'), 'hours')
-        .toDate();
-    } else {
-      user.confirmation_token = null;
-      user.confirm_before = null;
-    }
+    user.confirmation_token = null;
+    user.confirm_before = null;
 
     try {
       return await this.userRepository.save(user);
@@ -179,6 +173,10 @@ export class UsersService {
       });
     }
   }
+  private generateToken(): string {
+    return randomBytes(8).toString('hex');
+  }
+
   private async hashPassword(password: string): Promise<string> {
     return await argon2.hash(password);
   }
