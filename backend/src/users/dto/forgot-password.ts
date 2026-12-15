@@ -1,4 +1,4 @@
-import { IsString, MinLength, MaxLength, IsOptional } from 'class-validator';
+import { IsString, MinLength, MaxLength, IsNotEmpty } from 'class-validator';
 
 export class ForgotPasswordDto {
   @IsString()
@@ -12,6 +12,7 @@ export class ForgotPasswordDto {
   password: string;
 
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
+  @MaxLength(16)
   confirmation_token?: string;
 }

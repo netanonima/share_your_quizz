@@ -10,7 +10,7 @@ import { ForgotPasswordDto } from './dto/forgot-password';
 import * as argon2 from 'argon2';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'users/entities/user.entity';
-import { MoreThan, Repository } from 'typeorm';
+import { IsNull, MoreThan, Repository } from 'typeorm';
 import { MailService } from 'mail/mail.service';
 import { ForgotPasswordRetrieveDto } from 'users/dto/forgot-password-retrieve.dto';
 import moment from 'moment';
@@ -79,7 +79,7 @@ export class UsersService {
         username: confirmAccountDto.username,
         confirmation_token: confirmAccountDto.confirmation_token,
         confirm_before: MoreThan(currentTime),
-        account_confirmed_on: null,
+        account_confirmed_on: IsNull(),
       },
     });
 

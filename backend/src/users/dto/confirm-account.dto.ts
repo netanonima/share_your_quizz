@@ -1,4 +1,4 @@
-import { IsString, MinLength, MaxLength, IsOptional } from 'class-validator';
+import { IsString, MinLength, MaxLength, IsNotEmpty } from 'class-validator';
 
 export class ConfirmAccountDto {
   @IsString()
@@ -7,6 +7,7 @@ export class ConfirmAccountDto {
   username: string;
 
   @IsString()
-  @IsOptional()
+  @IsNotEmpty()
+  @MaxLength(16)
   confirmation_token?: string;
 }
