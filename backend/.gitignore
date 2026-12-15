@@ -38,3 +38,4 @@ lerna-debug.log*
 src/app.module.ts
 
 src/auth/constants.ts
+*.tsbuildinfo
