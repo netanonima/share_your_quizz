@@ -111,11 +111,10 @@ export class QuestionsService {
         '/questions/' +
         question.id +
         '/';
-      let newBuffer = null;
       let size = 0;
       let thisExtension = '';
       if (type === 'image') {
-        newBuffer = await this.mediaService.convertAndResizeImage(
+        const newBuffer = await this.mediaService.convertAndResizeImage(
           updateQuestionDto.media,
         );
         await this.mediaService.writeBufferToFile(

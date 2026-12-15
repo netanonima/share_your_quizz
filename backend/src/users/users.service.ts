@@ -46,7 +46,9 @@ export class UsersService {
       try {
         return await this.userRepository.save(user);
       } catch (error) {
-        throw new BadRequestException('Failed to create user.');
+        throw new BadRequestException('Failed to create user.', {
+          cause: error,
+        });
       }
     } else {
       try {
@@ -61,7 +63,9 @@ export class UsersService {
 
         return await this.userRepository.save(user);
       } catch (error) {
-        throw new BadRequestException('Failed to create user.');
+        throw new BadRequestException('Failed to create user.', {
+          cause: error,
+        });
       }
     }
   }
@@ -91,7 +95,9 @@ export class UsersService {
     try {
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException('Failed to confirm account.');
+      throw new BadRequestException('Failed to confirm account.', {
+        cause: error,
+      });
     }
   }
 
@@ -126,7 +132,9 @@ export class UsersService {
       );
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException('Failed to update password.');
+      throw new BadRequestException('Failed to update password.', {
+        cause: error,
+      });
     }
   }
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
@@ -166,7 +174,9 @@ export class UsersService {
     try {
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException('Failed to update password.');
+      throw new BadRequestException('Failed to update password.', {
+        cause: error,
+      });
     }
   }
   private async hashPassword(password: string): Promise<string> {
@@ -189,7 +199,7 @@ export class UsersService {
     try {
       return await argon2.verify(storedPasswordHash, enteredPassword);
     } catch (err) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Invalid credentials', { cause: err });
     }
   }
 
