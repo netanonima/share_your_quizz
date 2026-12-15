@@ -395,8 +395,8 @@ export class PlaySocketsGateway {
       currentQuestion.choices = currentQuestion.choices.sort((a, b) =>
         a.choiceId > b.choiceId ? 1 : -1,
       );
-      currentAdminQuestion.choices = currentAdminQuestion.choices.sort((a, b) =>
-        a.choiceId > b.choiceId ? 1 : -1,
+      currentAdminQuestion.choices = currentAdminQuestion.choices.sort(
+        (a, b) => (a.choiceId > b.choiceId ? 1 : -1),
       );
     }
 
