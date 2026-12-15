@@ -8,7 +8,6 @@ import { NavbarComponent } from './components/navbar/navbar.component';
 import {MatToolbarModule} from "@angular/material/toolbar";
 import {MatIconModule} from "@angular/material/icon";
 import {MatSidenavModule} from "@angular/material/sidenav";
-import {FlexLayoutModule} from "@angular/flex-layout";
 import {MatButtonModule} from "@angular/material/button";
 import { HomeComponent } from './components/home/home.component';
 import { LoginComponent } from './components/login/login.component';
@@ -72,7 +71,6 @@ import {MatCheckboxModule} from "@angular/material/checkbox";
     MatToolbarModule,
     MatIconModule,
     MatSidenavModule,
-    FlexLayoutModule,
     MatButtonModule,
     MatInputModule,
     ReactiveFormsModule,

@@ -1,6 +1,6 @@
 <div style="height: 100vh;">
   <mat-toolbar color="primary">
-    <div fxShow="true" fxHide.gt-sm="true">
+    <div class="mobile-only">
       <button mat-icon-button (click)="sidenav.toggle()">
         <mat-icon>menu</mat-icon>
       </button>
@@ -10,7 +10,7 @@
       <span>Share your quizz</span>
     </a>
     <span class="example-spacer"></span>
-    <div fxShow="true" fxHide.lt-md="true" class="normal-buttons">
+    <div class="desktop-only normal-buttons">
       <!-- add a class is the current route is-->
       <a mat-button routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{exact:true}" i18n>Home</a>
       <a mat-button routerLink="/login" routerLinkActive="current" *ngIf="!authService.isAuthenticated()" i18n>Login</a>
@@ -43,10 +43,10 @@
       </button>
     </div>
   </mat-toolbar>
-  <mat-sidenav-container fxFlexFill class="example-container">
+  <mat-sidenav-container class="example-container fill">
 
-    <mat-sidenav color="primary" #sidenav fxLayout="column" mode="over"  opened="false" fxHide.gt-sm="true">
-      <div fxLayout="column" style="overflow-y: auto; height: 100%;">
+    <mat-sidenav color="primary" #sidenav class="mobile-only" mode="over" opened="false">
+      <div class="column" style="overflow-y: auto; height: 100%;">
         <a mat-button routerLink="/" (click)="closeSidenav()" i18n>Home</a>
         <a mat-button routerLink="/login" *ngIf="!authService.isAuthenticated()" (click)="closeSidenav()" i18n>Login</a>
         <a mat-button (click)="logout()" *ngIf="authService.isAuthenticated()" (click)="closeSidenav()" i18n>Logout</a>
@@ -54,7 +54,7 @@
         <a mat-button routerLink="/quizzes" *ngIf="authService.isAuthenticated()" (click)="closeSidenav()" i18n>Quizzes</a>
       </div>
     </mat-sidenav>
-    <mat-sidenav-content fxFlexFill>
+    <mat-sidenav-content class="fill">
       <div class="router-content">
         <router-outlet></router-outlet>
       </div>
