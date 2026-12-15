@@ -1,0 +1,25 @@
+# Déploiement de Share your quizz sur le NAS.
+# Les secrets sont dans le fichier .env (à côté de ce fichier, non versionné) : voir .env.example.
+name: quizz-backend
+
+services:
+  quizz-backend:
+    build: ./backend
+    image: share-your-quizz-backend:latest
+    container_name: quizz_backend
+    restart: unless-stopped
+    ports:
+      - "8413:3000"
+    env_file: .env
+    environment:
+      BACKEND_PORT: 3000
+      MEDIA_PATH: /var/www/media
+      FFMPEG_PATH: /usr/bin/ffmpeg
+    volumes:
+      - ${MEDIA_HOST_PATH}:/var/www/media
+    networks:
+      - reseau-web
+
+networks:
+  reseau-web:
+    external: true

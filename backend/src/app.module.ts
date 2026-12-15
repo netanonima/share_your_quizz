@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { ConfigModule, ConfigService } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { User } from './users/entities/user.entity';
@@ -16,25 +17,25 @@ import { MediasModule } from './medias/medias.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { AuthModule } from './auth/auth.module';
 import { PlaySocketsModule } from './play-sockets/play-sockets.module';
-import {ConfigModule, ConfigService} from "@nestjs/config";
-
-const configService = new ConfigService();
 
 @Module({
   imports: [
-    TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'phpmyadmin',
-      password: 'phpmyadmin',
-      database: 'share_your_quizz',
-      entities: [User, Quizz, Question, Choice, Media, Session],
-      synchronize: true,
-      autoLoadEntities: true,
-      logging: true,
-    }),
     ConfigModule.forRoot({ isGlobal: true }),
+    TypeOrmModule.forRootAsync({
+      inject: [ConfigService],
+      useFactory: (config: ConfigService) => ({
+        type: 'mysql',
+        host: config.getOrThrow<string>('DB_HOST'),
+        port: Number(config.get('DB_PORT', 3306)),
+        username: config.getOrThrow<string>('DB_USER'),
+        password: config.getOrThrow<string>('DB_PASS'),
+        database: config.getOrThrow<string>('DB_NAME'),
+        entities: [User, Quizz, Question, Choice, Media, Session],
+        autoLoadEntities: true,
+        synchronize: config.get('DB_SYNCHRONIZE') === 'true',
+        logging: config.get('DB_LOGGING') === 'true',
+      }),
+    }),
     UsersModule,
     QuizzsModule,
     QuestionsModule,

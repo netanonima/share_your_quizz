@@ -26,8 +26,8 @@ export class MediasService {
     try {
       const resizedImageBuffer = await sharp(imageBuffer)
         .resize({
-          width: this.config.get('MAX_WIDTH'),
-          height: this.config.get('MAX_HEIGHT'),
+          width: Number(this.config.get('IMAGE_CONVERTED_MAX_WIDTH', 1920)),
+          height: Number(this.config.get('IMAGE_CONVERTED_MAX_HEIGHT', 1080)),
           fit: sharp.fit.inside,
           withoutEnlargement: true,
         })
