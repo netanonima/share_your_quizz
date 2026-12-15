@@ -4,9 +4,9 @@ import {
   NotFoundException,
   UseFilters,
 } from '@nestjs/common';
-import * as sharp from 'sharp';
+import sharp from 'sharp';
 import { promises as fs } from 'fs';
-import * as ffmpeg from 'fluent-ffmpeg';
+import ffmpeg from 'fluent-ffmpeg';
 import ffmpegStatic from 'ffmpeg-static';
 import { Readable } from 'stream';
 import { ConfigService } from '@nestjs/config';

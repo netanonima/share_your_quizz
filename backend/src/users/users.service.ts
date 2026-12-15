@@ -13,7 +13,7 @@ import { User } from 'users/entities/user.entity';
 import { MoreThan, Repository } from 'typeorm';
 import { MailService } from 'mail/mail.service';
 import { ForgotPasswordRetrieveDto } from 'users/dto/forgot-password-retrieve.dto';
-import * as moment from 'moment';
+import moment from 'moment';
 import { ConfigService } from '@nestjs/config';
 import { ConfirmAccountDto } from 'users/dto/confirm-account.dto';
 
