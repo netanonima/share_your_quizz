@@ -23,7 +23,7 @@ import { ConfigService } from '@nestjs/config';
 import { SessionsService } from '../sessions/sessions.service';
 import { QuizzsService } from 'quizzs/quizzs.service';
 import * as fs from 'fs';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { createHash } from 'crypto';
 
 @UseFilters(new WsExceptionFilter())
@@ -158,7 +158,7 @@ export class PlaySocketsGateway {
     }
 
     function generateUserIdentifier(username) {
-      const uuid = uuidv4();
+      const uuid = randomUUID();
       const dataToHash = `${uuid}-${username}-${new Date().toISOString()}`;
       return createHash('sha256').update(dataToHash).digest('hex');
     }

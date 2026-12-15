@@ -20,7 +20,7 @@
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json"
   },
   "dependencies": {
-    "@nestjs-modules/mailer": "^1.9.1",
+    "@nestjs-modules/mailer": "^4.0.0",
     "@nestjs/common": "^12.0.0",
     "@nestjs/config": "^12.0.0",
     "@nestjs/core": "^12.0.0",
@@ -31,7 +31,6 @@
     "@nestjs/platform-socket.io": "^12.0.0",
     "@nestjs/typeorm": "^12.0.0",
     "@nestjs/websockets": "^12.0.0",
-    "@types/nodemailer": "^6.4.9",
     "argon2": "^0.31.0",
     "class-transformer": "^0.5.1",
     "class-validator": "^0.14.0",
@@ -40,13 +39,13 @@
     "handlebars": "^4.7.8",
     "moment": "^2.29.4",
     "mysql2": "^3.11.0",
-    "nodemailer": "^6.9.4",
+    "nodemailer": "^10.6.7",
     "passport": "^0.6.0",
     "passport-jwt": "^4.0.1",
     "passport-local": "^1.0.0",
     "reflect-metadata": "^0.1.13",
     "rxjs": "^7.8.1",
-    "sharp": "^0.32.6",
+    "sharp": "^0.35.6",
     "typeorm": "^0.3.17"
   },
   "devDependencies": {
@@ -56,6 +55,7 @@
     "@types/express": "^4.17.17",
     "@types/jest": "^30.0.0",
     "@types/node": "^24.0.0",
+    "@types/nodemailer": "^8.0.2",
     "@types/passport-local": "^1.0.35",
     "@types/supertest": "^2.0.12",
     "@typescript-eslint/eslint-plugin": "^5.59.11",
@@ -93,6 +93,7 @@
   "allowScripts": {
     "argon2@0.31.0": true,
     "ffmpeg-static@5.2.0": true,
-    "sharp@0.32.6": true
+    "sharp@0.32.6": true,
+    "@parcel/watcher@2.6.0": true
   }
 }
