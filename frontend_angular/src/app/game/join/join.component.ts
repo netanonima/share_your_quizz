@@ -49,11 +49,11 @@ export class JoinComponent implements OnInit {
   });
   readonly rank = computed(() => {
     const s = this.state();
-    const r = s?.final?.rank ?? s?.result?.rank ?? 0;
+    const r = s?.final?.rank ?? s?.result?.standing?.rank ?? 0;
     return ordinal(r, this.locale);
   });
   readonly move = computed(() => {
-    const r = this.state()?.result;
+    const r = this.state()?.result?.standing;
     return r ? r.prevRank - r.rank : 0;
   });
   readonly errorText = computed(() => {

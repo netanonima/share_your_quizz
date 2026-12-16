@@ -74,10 +74,13 @@ export interface PlayerView {
     answered: boolean;
     correct: boolean;
     points: number;
-    score: number;
-    rank: number;
-    prevRank: number;
-    total: number;
+    /** Null after the last question: the ranking is revealed on the main screen. */
+    standing: {
+      score: number;
+      rank: number;
+      prevRank: number;
+      total: number;
+    } | null;
   } | null;
   final: {
     rank: number;

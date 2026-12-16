@@ -197,6 +197,10 @@
     "mediaListenFirstHint": "The players listen first; the choices appear when you click “Show the choices”.",
     "mediaProgressive": "Progressive image",
     "mediaProgressiveHint": "The image starts blurred and gets sharp in 20 seconds.",
-    "mediaSaveOptions": "Save options"
+    "mediaSaveOptions": "Save options",
+    "gamePodiumOnScreen": "The podium is on the main screen!",
+    "gameYourRankSoon": "Your final rank comes right after.",
+    "gameLastQuestionDone": "That was the last question!",
+    "gameRankingOnScreen": "The final ranking is revealed on the main screen."
   }
 }

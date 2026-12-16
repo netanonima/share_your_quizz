@@ -229,13 +229,31 @@ describe('views', () => {
     expect(playerView(game, lea).result).toMatchObject({
       correct: true,
       points: 1000,
-      rank: 1,
-      total: 2,
+      standing: { rank: 1, total: 2 },
     });
     expect(playerView(game, tom).result).toMatchObject({
       answered: false,
       points: 0,
-      rank: 2,
+      standing: { rank: 2 },
     });
+  });
+
+  it('keeps the final ranking off the phones until the podium was shown', () => {
+    const game = newGame([question(1)]);
+    const lea = game.addPlayer('Léa', 'ip', T0);
+    game.advance(T0);
+    game.answer(lea.id, 0, 11, T0 + 100);
+    game.advance(T0 + 200); // reveal of the last question
+    expect(playerView(game, lea).result).toMatchObject({
+      correct: true,
+      points: 1000,
+      standing: null,
+    });
+    expect(JSON.stringify(playerView(game, lea))).not.toContain('"rank"');
+    game.advance(T0 + 300); // podium on the TV
+    expect(playerView(game, lea).final).toBeNull();
+    expect(hostView(game, T0).ranking?.at(0)?.pseudo).toBe('Léa');
+    game.advance(T0 + 400); // save step: now the phones may know
+    expect(playerView(game, lea).final).toMatchObject({ rank: 1, score: 1000 });
   });
 });

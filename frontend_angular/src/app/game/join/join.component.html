@@ -79,6 +79,14 @@
       @case ('reveal') { <ng-container *ngTemplateOutlet="feedback"></ng-container> }
       @case ('scoreboard') { <ng-container *ngTemplateOutlet="feedback"></ng-container> }
 
+      @case ('podium') {
+        <div class="screen center">
+          <h1 class="g-display title" i18n="@@gamePodiumOnScreen">The podium is on the main screen!</h1>
+          <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="g-muted" i18n="@@gameYourRankSoon">Your final rank comes right after.</p>
+        </div>
+      }
+
       @default {
         @if (s.final; as f) {
           <div class="screen final">
@@ -123,22 +131,29 @@
             <p class="small" i18n="@@gamePointsThisQuestion">points for this question</p>
           </section>
           <section class="cards">
-            <div class="g-card row">
-              <span class="g-display big-rank">{{ rank().n }}<sup>{{ rank().suffix }}</sup></span>
-              <div class="grow">
-                <p class="strong" i18n="@@gameInRanking">in the ranking</p>
-                <p class="g-muted" i18n="@@gameOutOf">out of {{ r.total }} players</p>
+            @if (r.standing; as st) {
+              <div class="g-card row">
+                <span class="g-display big-rank">{{ rank().n }}<sup>{{ rank().suffix }}</sup></span>
+                <div class="grow">
+                  <p class="strong" i18n="@@gameInRanking">in the ranking</p>
+                  <p class="g-muted" i18n="@@gameOutOf">out of {{ st.total }} players</p>
+                </div>
+                @if (s.questionIndex > 0) {
+                  @if (move() > 0) { <span class="up">▲ {{ move() }}</span> }
+                  @else if (move() < 0) { <span class="down">▼ {{ -move() }}</span> }
+                }
               </div>
-              @if (s.questionIndex > 0) {
-                @if (move() > 0) { <span class="up">▲ {{ move() }}</span> }
-                @else if (move() < 0) { <span class="down">▼ {{ -move() }}</span> }
-              }
-            </div>
-            <div class="g-card row">
-              <span class="strong grow" i18n="@@gameTotalScore">Total score</span>
-              <span class="g-display total">{{ fmt(r.score) }}</span>
-            </div>
-            <p class="g-muted next" i18n="@@gameNextSoon">Next question in a moment…</p>
+              <div class="g-card row">
+                <span class="strong grow" i18n="@@gameTotalScore">Total score</span>
+                <span class="g-display total">{{ fmt(st.score) }}</span>
+              </div>
+              <p class="g-muted next" i18n="@@gameNextSoon">Next question in a moment…</p>
+            } @else {
+              <div class="g-card suspense">
+                <p class="g-display" i18n="@@gameLastQuestionDone">That was the last question!</p>
+                <p class="g-muted" i18n="@@gameRankingOnScreen">The final ranking is revealed on the main screen.</p>
+              </div>
+            }
           </section>
         </div>
       }

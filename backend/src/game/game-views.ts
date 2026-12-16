@@ -69,10 +69,13 @@ export interface PlayerView {
     answered: boolean;
     correct: boolean;
     points: number;
-    score: number;
-    rank: number;
-    prevRank: number;
-    total: number;
+    /** Null after the last question: the ranking is revealed on the main screen. */
+    standing: {
+      score: number;
+      rank: number;
+      prevRank: number;
+      total: number;
+    } | null;
   } | null;
   final: {
     rank: number;
@@ -84,6 +87,8 @@ export interface PlayerView {
 
 const QUESTION_PHASES: Phase[] = ['listening', 'question', 'reveal'];
 const END_PHASES: Phase[] = ['podium', 'save', 'ended'];
+/** Phones get their final rank once the podium has been shown on the TV. */
+const FINAL_PHASES: Phase[] = ['save', 'ended'];
 
 function mediaView(game: Game, index: number): MediaView | null {
   const question = game.questions.at(index);
@@ -201,13 +206,18 @@ export function playerView(game: Game, player: Player): PlayerView {
           answered: player.last?.answered ?? false,
           correct: player.last?.correct ?? false,
           points: player.last?.points ?? 0,
-          score: player.score,
-          rank: player.rank,
-          prevRank: player.prevRank,
-          total,
+          // Keep the suspense: no ranking on the phones after the last question.
+          standing: game.isLastQuestion
+            ? null
+            : {
+                score: player.score,
+                rank: player.rank,
+                prevRank: player.prevRank,
+                total,
+              },
         }
       : null,
-    final: END_PHASES.includes(game.phase)
+    final: FINAL_PHASES.includes(game.phase)
       ? {
           rank: player.rank,
           score: player.score,

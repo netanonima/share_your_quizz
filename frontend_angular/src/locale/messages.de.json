@@ -197,6 +197,10 @@
     "mediaListenFirstHint": "Die Spieler hören zuerst zu; die Antworten erscheinen, wenn du auf „Antworten anzeigen“ klickst.",
     "mediaProgressive": "Bild nach und nach scharf",
     "mediaProgressiveHint": "Das Bild ist zuerst unscharf und wird in 20 Sekunden scharf.",
-    "mediaSaveOptions": "Optionen speichern"
+    "mediaSaveOptions": "Optionen speichern",
+    "gamePodiumOnScreen": "Das Podest ist auf dem Hauptbildschirm!",
+    "gameYourRankSoon": "Dein Endrang kommt gleich danach.",
+    "gameLastQuestionDone": "Das war die letzte Frage!",
+    "gameRankingOnScreen": "Die Endrangliste wird auf dem Hauptbildschirm enthüllt."
   }
 }

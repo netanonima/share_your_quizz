@@ -273,6 +273,14 @@
   .up { color: var(--g-good); font-weight: 700; font-size: 18px; }
   .down { color: var(--g-bad); font-weight: 700; font-size: 18px; }
   .next { margin-top: auto; text-align: center; }
+  .suspense {
+    padding: 22px 20px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    .g-display { font-size: 24px; }
+  }
 }
 
 // ---- final ----

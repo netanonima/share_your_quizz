@@ -197,6 +197,10 @@
     "mediaListenFirstHint": "Los jugadores escuchan primero; las respuestas aparecen cuando haces clic en «Mostrar las respuestas».",
     "mediaProgressive": "Imagen progresiva",
     "mediaProgressiveHint": "La imagen empieza borrosa y se vuelve nítida en 20 segundos.",
-    "mediaSaveOptions": "Guardar las opciones"
+    "mediaSaveOptions": "Guardar las opciones",
+    "gamePodiumOnScreen": "¡El podio está en la pantalla principal!",
+    "gameYourRankSoon": "Tu puesto final llega justo después.",
+    "gameLastQuestionDone": "¡Era la última pregunta!",
+    "gameRankingOnScreen": "La clasificación final se revela en la pantalla principal."
   }
 }
