@@ -85,7 +85,11 @@ export class ConfirmAccountComponent implements OnInit{
   onSubmit() {
     if (this.confirmAccountForm.valid) {
       const formData = this.confirmAccountForm.value;
-      this.apiService.confirmAccount(formData).subscribe(
+      const requestInput = {
+        username: formData.username,
+        confirmation_token: formData.confirmationToken
+      };
+      this.apiService.confirmAccount(requestInput).subscribe(
         (response: LoginResponse) => {
           console.log('Account confirmation success', response);
           this.snackBar.open($localize`:@@accountConfirmed:Account confirmed with success. Please login`, $localize`:@@closeSnackbar:Close`, {

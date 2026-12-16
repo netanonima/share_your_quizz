@@ -646,12 +646,18 @@ export class PlaySocketsGateway {
     });
     if (isLastQuestion) {
       const winner = ranking.players[0];
-      const winnerUsername = winner.username;
-      const winnerPoints = winner.currentScore;
-      this.sessionsService.update(sessionId, {
-        winner_username: winnerUsername,
-        winner_points: winnerPoints,
-      });
+      if (winner) {
+        // Not awaited (the handler is sync): catch so a DB error can't
+        // crash the whole backend and every running game with it.
+        this.sessionsService
+          .update(sessionId, {
+            winner_username: winner.username,
+            winner_points: winner.currentScore,
+          })
+          .catch((err) =>
+            console.error(`Session ${sessionId} result not saved:`, err),
+          );
+      }
 
       if (session.admin && session.admin != '') {
         client.emit('quizz-results', results);

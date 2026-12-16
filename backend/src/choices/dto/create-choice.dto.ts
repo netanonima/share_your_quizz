@@ -1,8 +1,9 @@
-import { IsNotEmpty, IsBoolean, IsString } from 'class-validator';
+import { MaxLength, IsNotEmpty, IsBoolean, IsString } from 'class-validator';
 
 export class CreateChoiceDto {
   @IsNotEmpty()
   @IsString()
+  @MaxLength(80)
   readonly choice: string;
 
   @IsNotEmpty()

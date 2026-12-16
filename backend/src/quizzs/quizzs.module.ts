@@ -8,10 +8,12 @@ import { Choice } from 'choices/entities/choice.entity';
 import { Media } from 'medias/entities/media.entity';
 import { User } from 'users/entities/user.entity';
 import { Session } from 'sessions/entities/session.entity';
+import { MediasModule } from 'medias/medias.module';
 
 @Module({
   imports: [
     TypeOrmModule.forFeature([Quizz, Question, Choice, Media, User, Session]),
+    MediasModule,
   ],
   controllers: [QuizzsController],
   providers: [QuizzsService],

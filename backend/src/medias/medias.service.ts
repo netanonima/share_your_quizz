@@ -1,14 +1,12 @@
-import { Injectable, UseFilters } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import sharp from 'sharp';
 import { promises as fs } from 'fs';
 import ffmpeg from 'fluent-ffmpeg';
-import { Readable } from 'stream';
 import { ConfigService } from '@nestjs/config';
-import { MediasExceptionsFilter } from 'medias/medias-exceptions.filter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Media } from 'medias/entities/media.entity';
-import { dirname } from 'path';
+import { dirname, resolve, sep } from 'path';
 
 @Injectable()
 export class MediasService {
@@ -18,9 +16,22 @@ export class MediasService {
     private readonly mediaRepository: Repository<Media>,
   ) {}
 
-  @UseFilters(new MediasExceptionsFilter())
+  // Every path we write to or delete must stay inside MEDIA_PATH.
+  private mediaRoot(): string {
+    return resolve(this.config.getOrThrow<string>('MEDIA_PATH'));
+  }
+
+  assertInsideMediaRoot(path: string): string {
+    const fullPath = resolve(path);
+    const root = this.mediaRoot();
+    if (!fullPath.startsWith(root + sep)) {
+      throw new Error(`Path outside MEDIA_PATH refused: ${path}`);
+    }
+    return fullPath;
+  }
+
   async convertAndResizeImage(base64Image: string): Promise<Buffer> {
-    const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, '');
+    const base64Data = base64Image.slice(base64Image.indexOf(',') + 1);
     const imageBuffer = Buffer.from(base64Data, 'base64');
 
     try {
@@ -38,18 +49,20 @@ export class MediasService {
     }
   }
 
-  @UseFilters(new MediasExceptionsFilter())
   async eraseFile(
     filePath: string,
     filename: string,
     extension: string,
   ): Promise<void> {
     try {
-      const fullPath = `${filePath}${filename}.${extension}`;
+      const fullPath = this.assertInsideMediaRoot(
+        `${filePath}${filename}.${extension}`,
+      );
       await fs.unlink(fullPath);
+      const root = this.mediaRoot();
       let currentDir = dirname(fullPath);
 
-      while (currentDir && currentDir !== this.config.get('MEDIA_PATH')) {
+      while (currentDir.startsWith(root + sep)) {
         const files = await fs.readdir(currentDir);
 
         if (files.length === 0) {
@@ -65,14 +78,14 @@ export class MediasService {
     }
   }
 
-  @UseFilters(new MediasExceptionsFilter())
   async writeBufferToFile(
     buffer: Buffer,
     filePath: string,
     filenameAndExtension: string,
   ): Promise<void> {
-    const fullPath = filePath + filenameAndExtension;
-    console.log('writeBufferToFile');
+    const fullPath = this.assertInsideMediaRoot(
+      filePath + filenameAndExtension,
+    );
     try {
       await fs.mkdir(filePath, { recursive: true });
       await fs.writeFile(fullPath, buffer);
@@ -81,8 +94,9 @@ export class MediasService {
     }
   }
 
-  @UseFilters(new MediasExceptionsFilter())
   async convertFile(currentAudioFilePath, newAudioFilePath): Promise<void> {
+    this.assertInsideMediaRoot(currentAudioFilePath);
+    this.assertInsideMediaRoot(newAudioFilePath);
     return new Promise((resolve, reject) => {
       ffmpeg.setFfmpegPath(this.config.get('FFMPEG_PATH'));
       ffmpeg(currentAudioFilePath)
@@ -112,12 +126,12 @@ export class MediasService {
     return `${hours}:${minutes}:${seconds}`;
   }
 
-  @UseFilters(new MediasExceptionsFilter())
   async saveFile(base64Video: string, outputPath: string): Promise<string> {
     const videoData = base64Video.split(',')[1];
 
     const buffer = Buffer.from(videoData, 'base64');
 
+    this.assertInsideMediaRoot(outputPath);
     const dir = dirname(outputPath);
 
     try {
@@ -142,40 +156,11 @@ export class MediasService {
     }
   }
 
-  @UseFilters(new MediasExceptionsFilter())
-  async getVideoDuration(videoBuffer: Buffer): Promise<string> {
-    const videoStream = new Readable();
-    videoStream.push(videoBuffer);
-    videoStream.push(null);
-
-    return new Promise((resolve, reject) => {
-      ffmpeg.setFfmpegPath(this.config.get('FFMPEG_PATH'));
-      ffmpeg(videoStream).ffprobe((err, data) => {
-        if (err) {
-          reject(err);
-        } else {
-          const durationSeconds = data.format.duration;
-          const hours = Math.floor(durationSeconds / 3600)
-            .toString()
-            .padStart(2, '0');
-          const minutes = Math.floor((durationSeconds % 3600) / 60)
-            .toString()
-            .padStart(2, '0');
-          const seconds = Math.floor(durationSeconds % 60)
-            .toString()
-            .padStart(2, '0');
-          resolve(`${hours}:${minutes}:${seconds}`);
-        }
-      });
-    });
-  }
-
-  async getQuestionMediaBase64File(filePath: string): Promise<string> {
-    try {
-      const fileBuffer = await fs.readFile(filePath);
-      return fileBuffer.toString('base64');
-    } catch (err) {
-      throw new Error(`Impossible de lire le fichier : ${err}`, { cause: err });
-    }
+  // Removes the whole media folder of a quizz (called when it is deleted).
+  async removeQuizzFolder(quizzId: number): Promise<void> {
+    const folder = this.assertInsideMediaRoot(
+      `${this.config.get('MEDIA_PATH')}/quizzesMedias/${quizzId}`,
+    );
+    await fs.rm(folder, { recursive: true, force: true });
   }
 }
