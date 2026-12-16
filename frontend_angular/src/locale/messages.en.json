@@ -183,6 +183,20 @@
     "gameErrPseudoTaken": "This pseudo was already given for this quizz. Pick another one.",
     "gameErrPseudoInvalid": "Your pseudo must have between 2 and 20 characters.",
     "gameErrNotFound": "No game with this code. Check the code on the main screen.",
-    "gameErrFull": "This game is full."
+    "gameErrFull": "This game is full.",
+    "mediaOptionsSaved": "Options saved",
+    "gamePodiumSuspense": "And on the podium…",
+    "gamePodiumThird": "Third place!",
+    "gamePodiumSecond": "Second place!",
+    "gamePodiumWinner": "{$winner} wins!",
+    "gamePlay": "Play",
+    "gameReplay": "Play again from the start",
+    "gamePause": "Pause",
+    "mediaOptionsTitle": "Options during the game",
+    "mediaListenFirst": "Play the media before showing the choices",
+    "mediaListenFirstHint": "The players listen first; the choices appear when you click “Show the choices”.",
+    "mediaProgressive": "Progressive image",
+    "mediaProgressiveHint": "The image starts blurred and gets sharp in 20 seconds.",
+    "mediaSaveOptions": "Save options"
   }
 }

@@ -183,6 +183,20 @@
     "gameErrPseudoTaken": "Questo nome è già stato usato per questo quiz. Scegline un altro.",
     "gameErrPseudoInvalid": "Il tuo nome deve avere tra 2 e 20 caratteri.",
     "gameErrNotFound": "Nessuna partita con questo codice. Controlla il codice sullo schermo principale.",
-    "gameErrFull": "Questa partita è al completo."
+    "gameErrFull": "Questa partita è al completo.",
+    "mediaOptionsSaved": "Opzioni salvate",
+    "gamePodiumSuspense": "E sul podio…",
+    "gamePodiumThird": "Terzo posto!",
+    "gamePodiumSecond": "Secondo posto!",
+    "gamePodiumWinner": "Vince {$winner}!",
+    "gamePlay": "Riproduci",
+    "gameReplay": "Riascolta dall’inizio",
+    "gamePause": "Pausa",
+    "mediaOptionsTitle": "Opzioni durante la partita",
+    "mediaListenFirst": "Riproduci il media prima di mostrare le risposte",
+    "mediaListenFirstHint": "I giocatori ascoltano prima; le risposte appaiono quando clicchi su «Mostra le risposte».",
+    "mediaProgressive": "Immagine progressiva",
+    "mediaProgressiveHint": "L’immagine parte sfocata e diventa nitida in 20 secondi.",
+    "mediaSaveOptions": "Salva le opzioni"
   }
 }

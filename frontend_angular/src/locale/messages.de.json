@@ -183,6 +183,20 @@
     "gameErrPseudoTaken": "Dieser Name wurde für dieses Quiz schon vergeben. Wähle einen anderen.",
     "gameErrPseudoInvalid": "Dein Name muss 2 bis 20 Zeichen haben.",
     "gameErrNotFound": "Kein Spiel mit diesem Code. Prüfe den Code auf dem Hauptbildschirm.",
-    "gameErrFull": "Dieses Spiel ist voll."
+    "gameErrFull": "Dieses Spiel ist voll.",
+    "mediaOptionsSaved": "Optionen gespeichert",
+    "gamePodiumSuspense": "Und auf dem Podest…",
+    "gamePodiumThird": "Dritter Platz!",
+    "gamePodiumSecond": "Zweiter Platz!",
+    "gamePodiumWinner": "{$winner} gewinnt!",
+    "gamePlay": "Abspielen",
+    "gameReplay": "Von vorne abspielen",
+    "gamePause": "Pause",
+    "mediaOptionsTitle": "Optionen während des Spiels",
+    "mediaListenFirst": "Medium vor den Antworten abspielen",
+    "mediaListenFirstHint": "Die Spieler hören zuerst zu; die Antworten erscheinen, wenn du auf „Antworten anzeigen“ klickst.",
+    "mediaProgressive": "Bild nach und nach scharf",
+    "mediaProgressiveHint": "Das Bild ist zuerst unscharf und wird in 20 Sekunden scharf.",
+    "mediaSaveOptions": "Optionen speichern"
   }
 }
