@@ -4,7 +4,9 @@ import {
   Body,
   UseInterceptors,
   ClassSerializerInterceptor,
+  UseGuards,
 } from '@nestjs/common';
+import { ThrottlerGuard } from '@nestjs/throttler';
 import { UsersService } from './users.service';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ForgotPasswordDto } from 'users/dto/forgot-password';
@@ -12,6 +14,7 @@ import { ForgotPasswordRetrieveDto } from 'users/dto/forgot-password-retrieve.dt
 import { ConfirmAccountDto } from 'users/dto/confirm-account.dto';
 
 @Controller('users')
+@UseGuards(ThrottlerGuard)
 @UseInterceptors(ClassSerializerInterceptor)
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}

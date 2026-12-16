@@ -24,6 +24,9 @@ Everything else can be rebuilt from this repository:
 6. Configure the reverse proxy:
    - `www.your-domain` -> port `FRONTEND_HOST_PORT` (8414 by default);
    - `api.your-domain` -> port `BACKEND_HOST_PORT` (8413 by default), **with WebSocket support enabled** (live games).
+   - the proxy must send the `X-Forwarded-For` header (`TRUST_PROXY=1` in `.env`):
+     login and account routes are limited to 10 requests per minute and per IP, and
+     without it every visitor would share the proxy's IP.
 
 The frontend calls the API URL set in `frontend_angular/src/environments/environment.ts`:
 change it if you deploy on your own domain.
