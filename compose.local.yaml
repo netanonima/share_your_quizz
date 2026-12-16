@@ -59,6 +59,9 @@ services:
         NG_CONFIGURATION: local
     depends_on:
       - backend
+    environment:
+      # No redirect: the site is reached through localhost and the computer's IP (phones)
+      FRONTEND_URL: ""
     ports:
       - "8080:80"
 

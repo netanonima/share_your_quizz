@@ -53,6 +53,9 @@ services:
         NG_CONFIGURATION: production
     image: share-your-quizz-frontend:latest
     restart: unless-stopped
+    environment:
+      # Visitors arriving under another address are redirected to this one
+      FRONTEND_URL: ${FRONTEND_URL:-}
     ports:
       - "${FRONTEND_HOST_PORT:-8414}:80"
 

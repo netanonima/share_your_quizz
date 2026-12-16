@@ -12,6 +12,7 @@ RUN npx ng build --localize --configuration ${NG_CONFIGURATION}
 
 # ---- Stage 2: serve the files with nginx ----
 FROM nginx:alpine
-COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
+# Templates are copied to conf.d at startup, with ${FRONTEND_URL} replaced by its value
+COPY docker/default.conf.template /etc/nginx/templates/default.conf.template
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html
 EXPOSE 80

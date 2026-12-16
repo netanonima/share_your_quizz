@@ -83,7 +83,7 @@ The site is available on [localhost:4200](http://localhost:4200) and uses the AP
 (see `src/environments/environment.development.ts`). The production API URL is set in `src/environments/environment.ts`.
 
 A production build (all languages) is created with `npx ng build --localize` in `dist/frontend/browser/`.
-The nginx configuration used by the Docker image (`frontend_angular/docker/nginx.conf`) shows how to serve it.
+The nginx configuration used by the Docker image (`frontend_angular/docker/default.conf.template`) shows how to serve it.
 
 ## Adding translations
 
