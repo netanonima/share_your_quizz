@@ -58,7 +58,11 @@ export class SessionsService {
     if (!thisSession) {
       throw new NotFoundException('Session not found');
     }
-    if (!updateSessionDto.winner_username || !updateSessionDto.winner_points) {
+    // 0 points is a valid score (nobody answered right).
+    if (
+      !updateSessionDto.winner_username ||
+      updateSessionDto.winner_points == null
+    ) {
       throw new BadRequestException(
         'Winner username or winner points not found',
       );

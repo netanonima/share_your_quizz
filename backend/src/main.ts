@@ -5,6 +5,12 @@ import { ValidationPipe } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestExpressApplication } from '@nestjs/platform-express';
 
+// Games live in memory: a crash ends every running game. Log stray
+// promise rejections instead of letting them kill the process.
+process.on('unhandledRejection', (reason) => {
+  console.error('Unhandled promise rejection:', reason);
+});
+
 async function bootstrap() {
   /*
   const httpsOptions = {
