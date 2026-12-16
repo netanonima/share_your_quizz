@@ -56,12 +56,13 @@ export class QuestionsService {
       throw new NotFoundException('Quizz not found');
     }
 
+    // The choices come along, so the editor shows a whole quizz in one request.
     const question = await this.questionRepository.find({
       where: {
-        quizz: quizz,
+        quizz: { id: quizz.id },
       },
-      select: ['id', 'question', 'media', 'listen_first', 'progressive_image'],
-      relations: ['media'],
+      relations: ['media', 'choices'],
+      order: { id: 'ASC', choices: { id: 'ASC' } },
     });
     if (!question) {
       throw new NotFoundException('Question not found');
