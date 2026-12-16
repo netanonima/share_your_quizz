@@ -31,13 +31,8 @@ import { createHash } from 'crypto';
   namespace: 'play',
   cors: {
     origin: (origin, callback) => {
-      const configService = new ConfigService();
-      const allowedOrigin = configService.get('FRONTEND_URL');
-      if (!allowedOrigin || origin === allowedOrigin) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
+      const allowedOrigin = new ConfigService().get('FRONTEND_URL');
+      callback(null, !allowedOrigin || origin === allowedOrigin);
     },
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -245,7 +240,14 @@ export class PlaySocketsGateway {
         console.log(mediaPath);
         fs.readFile(mediaPath, (error, mediaData) => {
           if (error) {
-            console.log(error);
+            console.error(
+              `Media not found, question ${session.questions[i].id}: ${mediaPath}`,
+            );
+            session.questions[i].media = null;
+            j++;
+            if (j === session.questions.length) {
+              endingAction();
+            }
             return;
           }
           const mediaBase64 = Buffer.from(mediaData).toString('base64');
