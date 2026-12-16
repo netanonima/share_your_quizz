@@ -1,4 +1,4 @@
-# ---- Étape 1 : build Angular (toutes les langues) ----
+# ---- Stage 1: Angular build (all languages) ----
 FROM node:24-alpine AS build
 WORKDIR /app
 
@@ -6,11 +6,11 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY . .
-# production = API publique, local = API sur http://localhost:3000
+# production = public API, local = API on http://localhost:3000
 ARG NG_CONFIGURATION=production
 RUN npx ng build --localize --configuration ${NG_CONFIGURATION}
 
-# ---- Étape 2 : servir les fichiers avec nginx ----
+# ---- Stage 2: serve the files with nginx ----
 FROM nginx:alpine
 COPY docker/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=build /app/dist/frontend/browser /usr/share/nginx/html

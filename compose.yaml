@@ -1,25 +1,68 @@
-# Déploiement de Share your quizz sur le NAS.
-# Les secrets sont dans le fichier .env (à côté de ce fichier, non versionné) : voir .env.example.
-name: quizz-backend
+# Share your quizz: full deployment (database, backend, frontend).
+#
+#   docker compose up -d --build                        -> start (or update) the application
+#   docker compose --profile admin up -d phpmyadmin     -> start phpMyAdmin on demand, on its own
+#   docker compose stop phpmyadmin                      -> stop it
+#
+# Secrets and settings live in the .env file next to this one (not versioned): see .env.example.
+# Full procedure: DEPLOY.md
+name: share-your-quizz
 
 services:
-  quizz-backend:
+  db:
+    image: mariadb:11.4
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASS:?DB_ROOT_PASS is missing in .env}
+      MARIADB_DATABASE: ${DB_NAME:-share_your_quizz}
+      MARIADB_USER: ${DB_USER:-share_your_quizz}
+      MARIADB_PASSWORD: ${DB_PASS:?DB_PASS is missing in .env}
+    volumes:
+      - ${DB_DATA_HOST_PATH:-./data/db}:/var/lib/mysql
+      - ${DB_INIT_HOST_PATH:-./data/db-init}:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  backend:
     build: ./backend
     image: share-your-quizz-backend:latest
-    container_name: quizz_backend
     restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
     ports:
-      - "8413:3000"
+      - "${BACKEND_HOST_PORT:-8413}:3000"
     env_file: .env
     environment:
+      DB_HOST: db
+      DB_PORT: 3306
       BACKEND_PORT: 3000
       MEDIA_PATH: /var/www/media
       FFMPEG_PATH: /usr/bin/ffmpeg
     volumes:
-      - ${MEDIA_HOST_PATH}:/var/www/media
-    networks:
-      - reseau-web
+      - ${MEDIA_HOST_PATH:-./data/media}:/var/www/media
 
-networks:
-  reseau-web:
-    external: true
+  frontend:
+    build:
+      context: ./frontend_angular
+      args:
+        NG_CONFIGURATION: production
+    image: share-your-quizz-frontend:latest
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_HOST_PORT:-8414}:80"
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    profiles: ["admin"]
+    restart: "no"
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+    ports:
+      - "${PHPMYADMIN_HOST_PORT:-8415}:80"

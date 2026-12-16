@@ -9,3 +9,4 @@ local-data/db-init/*
 !local-data/media/
 local-data/media/*
 !local-data/media/.gitkeep
+data/

@@ -1,8 +1,8 @@
-# ---- Étape 1 : installation des dépendances et compilation ----
+# ---- Stage 1: install dependencies and compile ----
 FROM node:24-alpine AS build
 WORKDIR /app
 
-# Outils de compilation, au cas où un module natif (argon2, sharp) n'a pas de binaire précompilé
+# Build tools, in case a native module (argon2, sharp) has no prebuilt binary
 RUN apk add --no-cache python3 make g++
 
 COPY package.json package-lock.json ./
@@ -12,7 +12,7 @@ COPY . .
 RUN npm run build \
  && npm prune --omit=dev
 
-# ---- Étape 2 : image finale, sans outils de compilation ni dépendances de dev ----
+# ---- Stage 2: final image, without build tools or dev dependencies ----
 FROM node:24-alpine
 WORKDIR /app
 

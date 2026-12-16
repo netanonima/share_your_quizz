@@ -1,7 +1,7 @@
-# Test complet en local (PC) : base de données + backend + frontend.
+# Full local test (PC): database + backend + frontend.
 #   docker compose -f compose.local.yaml up -d --build
-# Site : http://localhost:8080   API : http://localhost:3000   phpMyAdmin : http://localhost:8081
-# Pour partir d'une copie de la vraie base, place un dump .sql dans local-data/db-init/ AVANT le premier lancement.
+# Site: http://localhost:8080   API: http://localhost:3000   phpMyAdmin: http://localhost:8081
+# To start from a copy of the real database, put a .sql dump in local-data/db-init/ BEFORE the first start.
 name: share-your-quizz-local
 
 services:
