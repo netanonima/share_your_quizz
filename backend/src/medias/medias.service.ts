@@ -8,7 +8,7 @@ import { MediasExceptionsFilter } from 'medias/medias-exceptions.filter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Media } from 'medias/entities/media.entity';
-import { dirname } from 'path';
+import { dirname, resolve, sep } from 'path';
 
 @Injectable()
 export class MediasService {
@@ -18,9 +18,23 @@ export class MediasService {
     private readonly mediaRepository: Repository<Media>,
   ) {}
 
+  // Every path we write to or delete must stay inside MEDIA_PATH.
+  private mediaRoot(): string {
+    return resolve(this.config.getOrThrow<string>('MEDIA_PATH'));
+  }
+
+  assertInsideMediaRoot(path: string): string {
+    const fullPath = resolve(path);
+    const root = this.mediaRoot();
+    if (!fullPath.startsWith(root + sep)) {
+      throw new Error(`Path outside MEDIA_PATH refused: ${path}`);
+    }
+    return fullPath;
+  }
+
   @UseFilters(new MediasExceptionsFilter())
   async convertAndResizeImage(base64Image: string): Promise<Buffer> {
-    const base64Data = base64Image.replace(/^data:image\/\w+;base64,/, '');
+    const base64Data = base64Image.slice(base64Image.indexOf(',') + 1);
     const imageBuffer = Buffer.from(base64Data, 'base64');
 
     try {
@@ -45,11 +59,14 @@ export class MediasService {
     extension: string,
   ): Promise<void> {
     try {
-      const fullPath = `${filePath}${filename}.${extension}`;
+      const fullPath = this.assertInsideMediaRoot(
+        `${filePath}${filename}.${extension}`,
+      );
       await fs.unlink(fullPath);
+      const root = this.mediaRoot();
       let currentDir = dirname(fullPath);
 
-      while (currentDir && currentDir !== this.config.get('MEDIA_PATH')) {
+      while (currentDir.startsWith(root + sep)) {
         const files = await fs.readdir(currentDir);
 
         if (files.length === 0) {
@@ -71,8 +88,9 @@ export class MediasService {
     filePath: string,
     filenameAndExtension: string,
   ): Promise<void> {
-    const fullPath = filePath + filenameAndExtension;
-    console.log('writeBufferToFile');
+    const fullPath = this.assertInsideMediaRoot(
+      filePath + filenameAndExtension,
+    );
     try {
       await fs.mkdir(filePath, { recursive: true });
       await fs.writeFile(fullPath, buffer);
@@ -83,6 +101,8 @@ export class MediasService {
 
   @UseFilters(new MediasExceptionsFilter())
   async convertFile(currentAudioFilePath, newAudioFilePath): Promise<void> {
+    this.assertInsideMediaRoot(currentAudioFilePath);
+    this.assertInsideMediaRoot(newAudioFilePath);
     return new Promise((resolve, reject) => {
       ffmpeg.setFfmpegPath(this.config.get('FFMPEG_PATH'));
       ffmpeg(currentAudioFilePath)
@@ -118,6 +138,7 @@ export class MediasService {
 
     const buffer = Buffer.from(videoData, 'base64');
 
+    this.assertInsideMediaRoot(outputPath);
     const dir = dirname(outputPath);
 
     try {

@@ -1,4 +1,5 @@
 import {
+  BadRequestException,
   ForbiddenException,
   Injectable,
   NotFoundException,
@@ -88,21 +89,28 @@ export class QuestionsService {
       const oldMedia = question.media;
 
       const media = new Media();
-      const mimeType = updateQuestionDto.media.match(
-        /[^:]\w+\/[\w-+\d.]+(?=;|,)/,
-      )[0];
-      const type = mimeType.split('/')[0];
-      const mediaName = updateQuestionDto.mediaName;
-      console.log('mediaName', mediaName);
-      let filename = mediaName.split('.').slice(0, -1).join('.');
-      const oldExtension = mediaName.split('.').slice(-1).join('.');
+      const mediaMatch = updateQuestionDto.media.match(
+        /^data:(image|audio|video)\/([\w.+-]+);base64,/,
+      );
+      if (!mediaMatch) {
+        throw new BadRequestException('Unsupported media type');
+      }
+      const type = mediaMatch[1];
+      const subtype = mediaMatch[2].toLowerCase();
+      const isImage = type === 'image';
+      const isAudio = type === 'audio' || subtype === 'ogg';
+      const isVideo = type === 'video' && subtype !== 'ogg';
+
+      let filename = this.sanitizeBaseName(updateQuestionDto.mediaName);
+      const oldExtension = this.sanitizeExtension(
+        updateQuestionDto.mediaName,
+        subtype,
+      );
       let duration = '';
       let newExtension = '';
-      if (type === 'image') newExtension = 'png';
-      if (type === 'audio' || mimeType.split('/')[1] == 'ogg')
-        newExtension = 'mp3';
-      if (type === 'video' && mimeType.split('/')[1] != 'ogg')
-        newExtension = 'mp4';
+      if (isImage) newExtension = 'png';
+      if (isAudio) newExtension = 'mp3';
+      if (isVideo) newExtension = 'mp4';
       const newMediaName = filename + '.' + newExtension;
       const filePath =
         this.config.get('MEDIA_PATH') +
@@ -113,7 +121,7 @@ export class QuestionsService {
         '/';
       let size = 0;
       let thisExtension = '';
-      if (type === 'image') {
+      if (isImage) {
         const newBuffer = await this.mediaService.convertAndResizeImage(
           updateQuestionDto.media,
         );
@@ -125,38 +133,18 @@ export class QuestionsService {
         size = Math.round((newBuffer.length / 1024 / 1024) * 100) / 100;
         thisExtension = newExtension;
       }
-      if (type === 'audio' || mimeType.split('/')[1] == 'ogg') {
+      if (isAudio || isVideo) {
+        const currentFilePath = filePath + filename + '.' + oldExtension;
         duration = await this.mediaService.saveFile(
           updateQuestionDto.media,
-          filePath + filename + '.' + oldExtension,
+          currentFilePath,
         );
         size =
           Math.round((updateQuestionDto.media.length / 1024 / 1024) * 100) /
           100;
-        const currentAudioFilePath = filePath + filename + '.' + oldExtension;
         filename = filename + '1';
-        const newAudioFilePath = filePath + filename + '.' + newExtension;
-        await this.mediaService.convertFile(
-          currentAudioFilePath,
-          newAudioFilePath,
-        );
-        thisExtension = newExtension;
-      }
-      if (type === 'video' && mimeType.split('/')[1] != 'ogg') {
-        duration = await this.mediaService.saveFile(
-          updateQuestionDto.media,
-          filePath + filename + '.' + oldExtension,
-        );
-        size =
-          Math.round((updateQuestionDto.media.length / 1024 / 1024) * 100) /
-          100;
-        const currentAudioFilePath = filePath + filename + '.' + oldExtension;
-        filename = filename + '1';
-        const newAudioFilePath = filePath + filename + '.' + newExtension;
-        await this.mediaService.convertFile(
-          currentAudioFilePath,
-          newAudioFilePath,
-        );
+        const newFilePath = filePath + filename + '.' + newExtension;
+        await this.mediaService.convertFile(currentFilePath, newFilePath);
         thisExtension = newExtension;
       }
       media.file_path = filePath;
@@ -178,6 +166,28 @@ export class QuestionsService {
       }
     }
     return await this.questionRepository.save(question);
+  }
+
+  // Keeps only a safe base name: no folders, no extension, no special chars.
+  private sanitizeBaseName(name: string): string {
+    const base = name.split(/[\\/]/).pop() ?? '';
+    const dot = base.lastIndexOf('.');
+    const withoutExtension = dot > 0 ? base.slice(0, dot) : base;
+    const clean = withoutExtension
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^A-Za-z0-9_-]+/g, '_')
+      .replace(/^_+|_+$/g, '')
+      .slice(0, 50);
+    return clean || 'media';
+  }
+
+  private sanitizeExtension(name: string, fallback: string): string {
+    const dot = name.lastIndexOf('.');
+    const extension = dot >= 0 ? name.slice(dot + 1).toLowerCase() : '';
+    if (/^[a-z0-9]{1,5}$/.test(extension)) return extension;
+    const cleanFallback = fallback.replace(/[^a-z0-9]/g, '').slice(0, 5);
+    return cleanFallback || 'tmp';
   }
 
   private fullPath(media: Media): string {
