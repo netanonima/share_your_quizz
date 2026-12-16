@@ -104,22 +104,55 @@
           }
 
           @case ('questionRanking') {
-            <h1 class="g-display h1" i18n="@@gameQuestionRankingTitle">Best answers <span class="sub">question {{ s.questionIndex + 1 }} / {{ s.questionCount }}</span></h1>
-            @if (s.questionRanking?.length) {
-              <ol class="qranking">
-                @for (r of s.questionRanking; track r.id; let i = $index) {
-                  <li [class.top3]="r.rank <= 3" [style.animation-delay]="i * 90 + 'ms'">
-                    <span class="g-display rank">{{ r.rank }}</span>
-                    <span class="avatar sm" [class]="avatar(r.pseudo)">{{ initial(r.pseudo) }}</span>
-                    <span class="name">{{ r.pseudo }}</span>
-                    <span class="time">{{ seconds(r.timeMs) }} s</span>
-                    <span class="g-display pts">+{{ r.points }}</span>
-                  </li>
+            <h1 class="g-display h1" i18n="@@gameQuestionResultsTitle">Question results <span class="sub">question {{ s.questionIndex + 1 }} / {{ s.questionCount }}</span></h1>
+            <div class="qcols">
+              <section class="qcol">
+                <h2 class="qcol-head good" i18n="@@gameRightAnswers">Right answers <span>{{ s.questionCounts?.right ?? 0 }}</span></h2>
+                @if (s.questionRanking?.length) {
+                  <ol class="qranking">
+                    @for (r of s.questionRanking; track r.id; let i = $index) {
+                      <li [class.top3]="r.rank <= 3" [style.animation-delay]="i * 90 + 'ms'">
+                        <span class="g-display rank">{{ r.rank }}</span>
+                        <span class="avatar sm" [class]="avatar(r.pseudo)">{{ initial(r.pseudo) }}</span>
+                        <span class="name">{{ r.pseudo }}</span>
+                        <span class="time">{{ seconds(r.timeMs) }} s</span>
+                        <span class="g-display pts">+{{ r.points }}</span>
+                      </li>
+                    }
+                  </ol>
+                  @if ((s.questionCounts?.right ?? 0) > s.questionRanking!.length) {
+                    <p class="g-muted more" i18n="@@gameAndOthers">and {{ s.questionCounts!.right - s.questionRanking!.length }} more</p>
+                  }
+                } @else {
+                  <p class="g-display nobody" i18n="@@gameNobodyFound">Nobody found the right answer!</p>
                 }
-              </ol>
-            } @else {
-              <p class="g-display nobody" i18n="@@gameNobodyFound">Nobody found the right answer!</p>
-            }
+              </section>
+              <section class="qcol">
+                <h2 class="qcol-head bad" i18n="@@gameWrongAnswers">Wrong answers <span>{{ s.questionCounts?.wrong ?? 0 }}</span></h2>
+                @if (s.questionMisses?.length) {
+                  <ol class="qranking misses">
+                    @for (m of s.questionMisses; track m.id; let i = $index) {
+                      <li [style.animation-delay]="(i + (s.questionRanking?.length ?? 0)) * 90 + 'ms'">
+                        <span class="avatar sm" [class]="avatar(m.pseudo)">{{ initial(m.pseudo) }}</span>
+                        <span class="name">{{ m.pseudo }}</span>
+                        @if (m.choiceIndex >= 0) {
+                          <span class="picked" [class]="choiceClass(m.choiceIndex)">
+                            <g-shape [index]="m.choiceIndex" [size]="14" />
+                            <span>{{ m.choiceText }}</span>
+                          </span>
+                        }
+                        <span class="time">{{ seconds(m.timeMs) }} s</span>
+                      </li>
+                    }
+                  </ol>
+                  @if ((s.questionCounts?.wrong ?? 0) > s.questionMisses!.length) {
+                    <p class="g-muted more" i18n="@@gameAndOthers">and {{ s.questionCounts!.wrong - s.questionMisses!.length }} more</p>
+                  }
+                } @else {
+                  <p class="g-display nobody" i18n="@@gameNobodyWrong">Nobody got it wrong!</p>
+                }
+              </section>
+            </div>
           }
 
           @case ('scoreboard') {

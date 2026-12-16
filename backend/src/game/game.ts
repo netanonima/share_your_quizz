@@ -131,6 +131,22 @@ export class Game {
       .sort((a, b) => b.points - a.points || a.timeMs - b.timeMs);
   }
 
+  /** Players who answered wrong, fastest first (the host may tease them). */
+  questionMisses(
+    index = this.index,
+  ): { player: Player; choiceId: number; timeMs: number }[] {
+    const answers = this.answers.at(index);
+    if (!answers) return [];
+    return [...answers.entries()]
+      .filter(([id, a]) => !a.correct && this.players.has(id))
+      .map(([id, a]) => ({
+        player: this.players.get(id) as Player,
+        choiceId: a.choiceId,
+        timeMs: a.at - this.openedAt,
+      }))
+      .sort((a, b) => a.timeMs - b.timeMs);
+  }
+
   answeredCount(index = this.index): number {
     const answers = this.answers.at(index);
     if (!answers) return 0;

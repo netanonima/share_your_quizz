@@ -522,11 +522,42 @@
   to { opacity: 1; transform: none; }
 }
 
+.qcols {
+  flex: 1;
+  min-height: 0;
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px;
+}
+
+.qcol {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.qcol-head {
+  margin: 0 0 10px;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+
+  span {
+    margin-left: 6px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    font-size: 15px;
+  }
+  &.good { color: var(--g-good); span { background: rgba(61, 214, 140, 0.15); } }
+  &.bad { color: var(--g-bad); span { background: rgba(255, 138, 140, 0.15); } }
+}
+
 .qranking {
   list-style: none;
-  margin: 22px auto 0;
+  margin: 0;
   padding: 0;
-  width: 900px;
   display: flex;
   flex-direction: column;
   gap: 6px;
@@ -535,8 +566,8 @@
     height: 42px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    padding: 0 18px;
+    gap: 12px;
+    padding: 0 14px;
     border-radius: 14px;
     background: #131628;
     border: 1px solid #22263f;
@@ -550,15 +581,43 @@
     }
   }
 
-  .rank { width: 34px; font-size: 22px; color: var(--g-muted); }
-  .name { flex: 1; font-size: 21px; font-weight: 600; }
-  .time { width: 90px; text-align: right; font-size: 17px; color: var(--g-muted); font-variant-numeric: tabular-nums; }
-  .pts { width: 100px; text-align: right; font-size: 24px; color: var(--g-good); }
+  .rank { width: 26px; font-size: 20px; color: var(--g-muted); }
+  .name {
+    flex: 1;
+    min-width: 0;
+    font-size: 19px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .time { width: 60px; flex: none; text-align: right; font-size: 15px; color: var(--g-muted); font-variant-numeric: tabular-nums; }
+  .pts { width: 78px; flex: none; text-align: right; font-size: 21px; color: var(--g-good); }
 }
 
+// The wrong answer each player picked, in its color.
+.picked {
+  max-width: 220px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+
+  span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.more { margin-top: 8px; font-size: 15px; }
+
 .nobody {
-  margin: auto;
-  font-size: 34px;
+  margin: 24px 0 0;
+  font-size: 24px;
   color: var(--g-text-2);
 }
 

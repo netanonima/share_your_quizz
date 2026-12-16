@@ -111,6 +111,16 @@ describe('a game', () => {
     expect(
       hostView(game, T0).questionRanking?.map((r) => [r.pseudo, r.points]),
     ).toEqual([['Léa', 1000]]);
+    expect(hostView(game, T0).questionMisses).toEqual([
+      {
+        id: tom.id,
+        pseudo: 'Tom',
+        choiceIndex: 1,
+        choiceText: 'Wrong',
+        timeMs: 1500,
+      },
+    ]);
+    expect(hostView(game, T0).questionCounts).toEqual({ right: 1, wrong: 1 });
     game.advance(T0 + 7000); // -> general ranking
     expect(game.phase).toBe('scoreboard');
     game.advance(T0 + 10_000); // -> question 2

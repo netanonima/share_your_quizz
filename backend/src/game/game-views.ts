@@ -3,8 +3,8 @@ import { GameQuestion, MediaType, Phase, Player } from './game.types';
 
 /** How many lines the animated scoreboard shows between questions. */
 export const SCOREBOARD_SIZE = 10;
-/** And the question ranking. */
-export const QUESTION_RANKING_SIZE = 10;
+/** And each column of the question ranking. */
+export const QUESTION_RANKING_SIZE = 9;
 
 export interface MediaView {
   type: MediaType;
@@ -45,6 +45,18 @@ export interface HostView {
         timeMs: number;
       }[]
     | null;
+  /** Who answered wrong, fastest first, with the answer they picked. */
+  questionMisses:
+    | {
+        id: string;
+        pseudo: string;
+        choiceIndex: number;
+        choiceText: string;
+        timeMs: number;
+      }[]
+    | null;
+  /** Totals, when the lists above are cut. */
+  questionCounts: { right: number; wrong: number } | null;
   scoreboard:
     | {
         id: string;
@@ -168,6 +180,30 @@ export function hostView(game: Game, now: number): HostView {
               rank: i + 1,
               timeMs: r.timeMs,
             }))
+        : null,
+    questionMisses:
+      game.phase === 'questionRanking'
+        ? game
+            .questionMisses()
+            .slice(0, QUESTION_RANKING_SIZE)
+            .map((m) => {
+              const choices = game.question?.choices ?? [];
+              const choiceIndex = choices.findIndex((c) => c.id === m.choiceId);
+              return {
+                id: m.player.id,
+                pseudo: m.player.pseudo,
+                choiceIndex,
+                choiceText: choices.at(choiceIndex)?.text ?? '',
+                timeMs: m.timeMs,
+              };
+            })
+        : null,
+    questionCounts:
+      game.phase === 'questionRanking'
+        ? {
+            right: game.questionRanking().length,
+            wrong: game.questionMisses().length,
+          }
         : null,
     scoreboard:
       game.phase === 'scoreboard'

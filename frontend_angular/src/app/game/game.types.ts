@@ -43,6 +43,10 @@ export interface HostView {
   questionRanking:
     | { id: string; pseudo: string; points: number; rank: number; timeMs: number }[]
     | null;
+  questionMisses:
+    | { id: string; pseudo: string; choiceIndex: number; choiceText: string; timeMs: number }[]
+    | null;
+  questionCounts: { right: number; wrong: number } | null;
   scoreboard:
     | {
         id: string;

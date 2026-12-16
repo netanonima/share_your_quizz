@@ -200,10 +200,14 @@
     "gameYourRankSoon": "La tua posizione finale arriva subito dopo.",
     "gameLastQuestionDone": "Era l’ultima domanda!",
     "gameRankingOnScreen": "La classifica finale viene svelata sullo schermo principale.",
-    "gameQuestionRankingTitle": "Migliori risposte {$START_TAG_SPAN}domanda {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
     "gameNobodyFound": "Nessuno ha trovato la risposta giusta!",
     "gameOverallRankingAfter": "Classifica generale {$START_TAG_SPAN}dopo la domanda {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
     "gameHostShowQuestionRanking": "Classifica della domanda",
-    "gameHostShowOverallRanking": "Classifica generale"
+    "gameHostShowOverallRanking": "Classifica generale",
+    "gameRightAnswers": "Risposte giuste {$START_TAG_SPAN}{$INTERPOLATION}{$CLOSE_TAG_SPAN}",
+    "gameAndOthers": "e altri {$INTERPOLATION}",
+    "gameWrongAnswers": "Risposte sbagliate {$START_TAG_SPAN}{$INTERPOLATION}{$CLOSE_TAG_SPAN}",
+    "gameNobodyWrong": "Nessuno ha sbagliato!",
+    "gameQuestionResultsTitle": "Risultati della domanda {$START_TAG_SPAN}domanda {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}"
   }
 }
