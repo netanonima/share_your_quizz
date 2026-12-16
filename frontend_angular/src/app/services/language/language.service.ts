@@ -1,15 +1,11 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class LanguageService {
-  private language = new BehaviorSubject<string>('en');
-  currentLanguage = this.language.asObservable();
-
-  changeLanguage(lang: string) {
-    this.language.next(lang);
-    window.location.href = `${window.location.origin}/${lang}/`;
+  /** Each language is a separate build under /<lang>/: reload the same page in the other build. */
+  changeLanguage(lang: string, path = '/') {
+    window.location.href = `${window.location.origin}/${lang}${path}`;
   }
 }

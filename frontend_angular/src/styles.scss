@@ -1,21 +1,76 @@
+@use '@angular/material' as mat;
 @use 'styles/game';
+@use 'styles/app';
 
-/* You can add global styles to this file, and also import other style files */
+// Angular Material, tuned to the app's look: near-black primary, white surfaces, square-ish corners.
+html {
+  color-scheme: light;
+
+  @include mat.theme((
+    color: (
+      theme-type: light,
+      primary: mat.$azure-palette,
+    ),
+    typography: (
+      plain-family: (Inter, system-ui, sans-serif),
+      brand-family: ('Space Grotesk', Inter, system-ui, sans-serif),
+    ),
+    density: 0,
+  ));
+
+  --mat-sys-primary: #16171c;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #e9e8e2;
+  --mat-sys-on-primary-container: #16171c;
+  --mat-sys-secondary-container: #ecebe5;
+  --mat-sys-on-secondary-container: #16171c;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #ffffff;
+  --mat-sys-surface-container: #ffffff;
+  --mat-sys-surface-container-high: #ffffff;
+  --mat-sys-surface-container-highest: #f1f0ea;
+  --mat-sys-on-surface: #16171c;
+  --mat-sys-on-surface-variant: #4f525c;
+  --mat-sys-outline: #c9c6bc;
+  --mat-sys-outline-variant: #e2e0d8;
+  --mat-sys-error: #c9353a;
+  --mat-sys-inverse-surface: #16171c;
+
+  --mat-button-filled-container-shape: 10px;
+  --mat-button-outlined-container-shape: 10px;
+  --mat-button-text-container-shape: 10px;
+  --mat-button-tonal-container-shape: 10px;
+  --mat-button-filled-container-height: 42px;
+  --mat-button-outlined-container-height: 42px;
+  --mat-button-text-container-height: 42px;
+  --mat-button-tonal-container-height: 42px;
+  --mat-button-outlined-outline-color: #c9c6bc;
+  --mat-form-field-outlined-container-shape: 10px;
+  --mat-dialog-container-shape: 16px;
+  --mat-menu-container-shape: 12px;
+  --mat-snack-bar-container-shape: 10px;
+  --mat-tooltip-container-shape: 6px;
+}
 
 html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+body {
+  margin: 0;
+  background: var(--c-bg);
+  color: var(--c-ink);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
 
 .snackbar-success {
-  --mat-snackbar-container-color: #4caf50;
-  --mat-snack-bar-button-color: white;
+  --mat-snack-bar-container-color: #16171c;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #7ee2b4;
 }
 
-.snackbar-error {
-  --mat-snackbar-container-color: #f44336;
-  --mat-snack-bar-button-color: white;
-}
-
+.snackbar-error,
 .snackbar-warning {
-  --mat-snackbar-container-color: #ff9800;
-  --mat-snack-bar-button-color: white;
+  --mat-snack-bar-container-color: #7d1f22;
+  --mat-snack-bar-supporting-text-color: #ffffff;
+  --mat-snack-bar-button-color: #ffd2d3;
 }

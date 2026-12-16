@@ -8,6 +8,7 @@ import {
 import { User } from '../../users/entities/user.entity';
 import { Question } from '../../questions/entities/question.entity';
 import { Session } from '../../sessions/entities/session.entity';
+import { Leaderboard } from '../../leaderboards/entities/leaderboard.entity';
 
 @Entity()
 export class Quizz {
@@ -31,6 +32,9 @@ export class Quizz {
 
   @OneToMany(() => Session, (session) => session.quizz)
   sessions: Session[];
+
+  @OneToMany(() => Leaderboard, (leaderboard) => leaderboard.quizz)
+  leaderboards: Leaderboard[];
 
   @Column({ default: false })
   param_shuffle_questions: boolean;

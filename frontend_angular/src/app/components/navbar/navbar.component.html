@@ -1,86 +1,65 @@
-<div style="height: 100vh;">
+<div class="shell">
   @if (!inGame) {
-  <mat-toolbar color="primary">
-    <div class="mobile-only">
-      <button mat-icon-button (click)="sidenav.toggle()">
-        <mat-icon>menu</mat-icon>
-      </button>
-    </div>
+    <header class="top">
+      <div class="top-in">
+        <a class="brand" routerLink="/" i18n-aria-label="@@navHomeLabel" aria-label="Share your quizz, home">
+          <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <span class="brand-name">Share your quizz</span>
+        </a>
 
-    <a mat-button class="companyName" routerLink="/">
-      <span>Share your quizz</span>
-    </a>
-    <span class="example-spacer"></span>
-    <div class="desktop-only normal-buttons">
-      <!-- add a class is the current route is-->
-      <a mat-button routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{exact:true}" i18n>Home</a>
-      @if (!authService.isAuthenticated()) {
-        <a mat-button routerLink="/login" routerLinkActive="current" i18n>Login</a>
-      }
-      @if (authService.isAuthenticated()) {
-        <a mat-button (click)="logout()" i18n>Logout</a>
-      }
-      @if (!authService.isAuthenticated()) {
-        <a mat-button routerLink="/register" routerLinkActive="current" i18n>Register</a>
-      }
-      @if (authService.isAuthenticated()) {
-        <a mat-button routerLink="/quizzes" routerLinkActive="current" i18n>Quizzes</a>
-      }
-    </div>
+        @if (authService.isAuthenticated()) {
+          <nav class="nav">
+            <a routerLink="/quizzes" routerLinkActive="on" class="nav-link" i18n="@@navMyQuizzes">My quizzes</a>
+          </nav>
+        }
 
-    <mat-menu #languageMenu="matMenu" class="language-menu">
-      <button mat-menu-item (click)="changeLanguage('en')" class="language-menu-item">
-        <img src="assets/flags/en.png" alt="English" class="language-icon"/><span class="language-text">- En</span>
-      </button>
-      <button mat-menu-item (click)="changeLanguage('fr')" class="language-menu-item">
-        <img src="assets/flags/fr.png" alt="Français" class="language-icon"/><span class="language-text">- Fr</span>
-      </button>
-      <button mat-menu-item (click)="changeLanguage('de')" class="language-menu-item">
-        <img src="assets/flags/de.png" alt="Deutsch" class="language-icon"/><span class="language-text">- De</span>
-      </button>
-      <button mat-menu-item (click)="changeLanguage('es')" class="language-menu-item">
-        <img src="assets/flags/es.png" alt="Español" class="language-icon"/><span class="language-text">- Es</span>
-      </button>
-      <button mat-menu-item (click)="changeLanguage('it')" class="language-menu-item">
-        <img src="assets/flags/it.png" alt="Italiano" class="language-icon"/><span class="language-text">- It</span>
-      </button>
-    </mat-menu>
+        <span class="grow"></span>
 
-    <div class="language-selector">
-      <button mat-icon-button [matMenuTriggerFor]="languageMenu">
-        <img [src]="'assets/flags/' + currentLanguage + '.png'" class="language-icon" />
-      </button>
-    </div>
-  </mat-toolbar>
+        <button type="button" class="lang" [matMenuTriggerFor]="languageMenu" i18n-aria-label="@@navLanguage" aria-label="Language">
+          {{ currentLanguage.toUpperCase() }}
+          <mat-icon>expand_more</mat-icon>
+        </button>
+
+        @if (authService.isAuthenticated()) {
+          <button type="button" class="avatar" [matMenuTriggerFor]="accountMenu" i18n-aria-label="@@navAccount" aria-label="Account">
+            {{ initial() }}
+          </button>
+        } @else {
+          <a matButton="text" routerLink="/login" class="top-btn" i18n="@@navLogin">Log in</a>
+          <a matButton="filled" routerLink="/register" class="top-btn hide-xs" i18n="@@navSignUp">Sign up</a>
+        }
+      </div>
+    </header>
   }
-  <mat-sidenav-container class="example-container fill">
 
-    <mat-sidenav color="primary" #sidenav class="mobile-only" mode="over" opened="false">
-      <div class="column" style="overflow-y: auto; height: 100%;">
-        <a mat-button routerLink="/" (click)="closeSidenav()" i18n>Home</a>
-        @if (!authService.isAuthenticated()) {
-          <a mat-button routerLink="/login" (click)="closeSidenav()" i18n>Login</a>
-        }
-        @if (authService.isAuthenticated()) {
-          <a mat-button (click)="logout()" (click)="closeSidenav()" i18n>Logout</a>
-        }
-        @if (!authService.isAuthenticated()) {
-          <a mat-button routerLink="/register" (click)="closeSidenav()" i18n>Register</a>
-        }
-        @if (authService.isAuthenticated()) {
-          <a mat-button routerLink="/quizzes" (click)="closeSidenav()" i18n>Quizzes</a>
-        }
-      </div>
-    </mat-sidenav>
-    <mat-sidenav-content class="fill">
-      <div class="router-content">
-        <router-outlet></router-outlet>
-      </div>
-      <footer>
-        <app-footer></app-footer>
-      </footer>
-    </mat-sidenav-content>
+  <main class="main">
+    <router-outlet></router-outlet>
+  </main>
 
-  </mat-sidenav-container>
+  @if (!inGame) {
+    <app-footer></app-footer>
+  }
 </div>
 
+<mat-menu #languageMenu="matMenu" xPosition="before">
+  @for (lang of languages; track lang.code) {
+    <button mat-menu-item (click)="changeLanguage(lang.code)" [class.current]="lang.code === currentLanguage">
+      <span class="lang-item"><b>{{ lang.code.toUpperCase() }}</b>{{ lang.name }}</span>
+    </button>
+  }
+</mat-menu>
+
+<mat-menu #accountMenu="matMenu" xPosition="before">
+  <div class="menu-head">
+    <span class="menu-label" i18n="@@navSignedInAs">Signed in as</span>
+    <span class="menu-user">{{ authService.getUsername() }}</span>
+  </div>
+  <a mat-menu-item routerLink="/quizzes">
+    <mat-icon>grid_view</mat-icon>
+    <span i18n="@@navMyQuizzes">My quizzes</span>
+  </a>
+  <button mat-menu-item (click)="logout()">
+    <mat-icon>logout</mat-icon>
+    <span i18n="@@navLogout">Log out</span>
+  </button>
+</mat-menu>

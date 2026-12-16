@@ -1,0 +1,295 @@
+// Look of the pages outside the game: shared tokens and building blocks.
+// These styles are global: every class carries the ui- prefix so it can never
+// match a class of the game screens (.chip, .empty, .link… exist there too).
+
+:root {
+  --c-bg: #f4f3ee;
+  --c-surface: #ffffff;
+  --c-sunk: #ecebe4;
+  --c-ink: #16171c;
+  --c-ink-2: #4f525c;
+  --c-muted: #7a7d88;
+  --c-line: #e2e0d8;
+  --c-line-strong: #c9c6bc;
+  --c-red: #e5484d;
+  --c-blue: #3e7bfa;
+  --c-yellow: #f5b70a;
+  --c-green: #22b07d;
+  --c-good: #13805a;
+  --c-good-bg: #def3e9;
+  --c-warn: #8a5300;
+  --c-warn-bg: #fbeccd;
+  --c-bad: #c9353a;
+  --font: Inter, system-ui, sans-serif;
+  --font-display: 'Space Grotesk', Inter, system-ui, sans-serif;
+  --page-w: 1040px;
+}
+
+// The four colours of the logo, also used to number the questions.
+.ui-c0 { --tile: var(--c-red); --tile-ink: #fff; }
+.ui-c1 { --tile: var(--c-blue); --tile-ink: #fff; }
+.ui-c2 { --tile: var(--c-yellow); --tile-ink: #2a1e00; }
+.ui-c3 { --tile: var(--c-green); --tile-ink: #04261a; }
+
+.logo-mark {
+  display: inline-grid;
+  grid-template-columns: repeat(2, var(--s, 11px));
+  gap: calc(var(--s, 11px) * 0.28);
+  flex: none;
+
+  i {
+    width: var(--s, 11px);
+    height: var(--s, 11px);
+    border-radius: calc(var(--s, 11px) * 0.24);
+    background: var(--c-red);
+    &:nth-child(2) { background: var(--c-blue); }
+    &:nth-child(3) { background: var(--c-yellow); }
+    &:nth-child(4) { background: var(--c-green); }
+  }
+}
+
+.ui-display {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+// Page layout
+.ui-page {
+  max-width: var(--page-w);
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+  box-sizing: border-box;
+
+  @media (max-width: 600px) {
+    padding: 20px 16px 40px;
+  }
+}
+
+.ui-page-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 32px;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  .sub {
+    margin: 6px 0 0;
+    color: var(--c-muted);
+    font-size: 14px;
+  }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 26px; }
+  }
+}
+
+.ui-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 12px;
+  color: var(--c-ink-2);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+
+  .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  &:hover { color: var(--c-ink); }
+}
+
+.ui-card {
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 14px;
+}
+
+.ui-empty {
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--c-ink-2);
+
+  h2 {
+    margin: 16px 0 6px;
+    color: var(--c-ink);
+    font-family: var(--font-display);
+    font-size: 20px;
+  }
+
+  p { margin: 0 0 20px; }
+}
+
+.ui-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 6px;
+  background: var(--c-sunk);
+  color: var(--c-ink-2);
+  font-size: 12.5px;
+  font-weight: 500;
+  white-space: nowrap;
+
+  .mat-icon { font-size: 15px; width: 15px; height: 15px; }
+  &.warn { background: var(--c-warn-bg); color: var(--c-warn); }
+  &.good { background: var(--c-good-bg); color: var(--c-good); }
+}
+
+// Login, registration and the other account pages
+.ui-auth {
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px 64px;
+
+  @media (max-width: 600px) {
+    padding: 20px 12px 40px;
+  }
+}
+
+.ui-auth-card {
+  width: 100%;
+  max-width: 400px;
+  padding: 32px;
+  box-sizing: border-box;
+  background: var(--c-surface);
+  border: 1px solid var(--c-line);
+  border-radius: 16px;
+
+  h1 {
+    margin: 0 0 6px;
+    font-family: var(--font-display);
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .lead {
+    margin: 0 0 24px;
+    color: var(--c-ink-2);
+    font-size: 14.5px;
+    line-height: 1.5;
+  }
+
+  form { display: flex; flex-direction: column; gap: 4px; }
+  mat-form-field { width: 100%; }
+
+  .submit {
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .alt {
+    margin: 20px 0 0;
+    padding-top: 18px;
+    border-top: 1px solid var(--c-line);
+    color: var(--c-ink-2);
+    font-size: 14px;
+    text-align: center;
+
+    .ui-link { margin-left: 6px; }
+  }
+
+  .row-end {
+    display: flex;
+    justify-content: flex-end;
+    margin: 4px 0 4px;
+    font-size: 13.5px;
+  }
+
+  @media (max-width: 600px) {
+    padding: 24px 20px;
+  }
+}
+
+.ui-link {
+  color: var(--c-ink);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: var(--c-line-strong);
+  text-underline-offset: 3px;
+
+  &:hover { text-decoration-color: var(--c-ink); }
+}
+
+// Dialogs
+.dlg-hint {
+  margin: 0 0 16px;
+  color: var(--c-ink-2);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+.dlg-field { width: 100%; }
+
+.mat-mdc-dialog-container .mat-mdc-dialog-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.mat-mdc-dialog-actions.mat-mdc-dialog-actions {
+  padding: 8px 24px 20px;
+  gap: 8px;
+}
+
+// A danger button: same shape as the others, red.
+.btn-danger.mat-mdc-button-base {
+  --mat-button-filled-container-color: var(--c-bad);
+  --mat-button-filled-label-text-color: #fff;
+  --mat-button-text-label-text-color: var(--c-bad);
+}
+
+.menu-count {
+  margin-left: 10px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--c-sunk);
+  color: var(--c-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+// A greyed menu entry with a line saying why.
+.menu-2l.mat-mdc-menu-item {
+  min-height: 56px;
+  max-width: 280px;
+
+  .menu-2l-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+  }
+
+  small {
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+}
+
+.menu-danger.mat-mdc-menu-item {
+  color: var(--c-bad);
+  .mat-icon { color: var(--c-bad); }
+}
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}

@@ -50,10 +50,19 @@
             "inlineStyleLanguage": "scss",
             "assets": [
               "src/favicon.ico",
+              "src/favicon.svg",
+              "src/apple-touch-icon.png",
               "src/assets"
             ],
             "styles": [
-              "@angular/material/prebuilt-themes/indigo-pink.css",
+              "@fontsource/inter/400.css",
+              "@fontsource/inter/500.css",
+              "@fontsource/inter/600.css",
+              "@fontsource/inter/700.css",
+              "@fontsource/space-grotesk/500.css",
+              "@fontsource/space-grotesk/600.css",
+              "@fontsource/space-grotesk/700.css",
+              "material-icons/iconfont/filled.css",
               "src/styles.scss"
             ],
             "scripts": [],

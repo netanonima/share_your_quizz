@@ -11,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Quizz } from 'quizzs/entities/quizz.entity';
 import { User } from 'users/entities/user.entity';
+import { Choice } from 'choices/entities/choice.entity';
 import { Media } from 'medias/entities/media.entity';
 import { MediasService } from 'medias/medias.service';
 import { ConfigService } from '@nestjs/config';
@@ -55,12 +56,13 @@ export class QuestionsService {
       throw new NotFoundException('Quizz not found');
     }
 
+    // The choices come along, so the editor shows a whole quizz in one request.
     const question = await this.questionRepository.find({
       where: {
-        quizz: quizz,
+        quizz: { id: quizz.id },
       },
-      select: ['id', 'question', 'media', 'listen_first', 'progressive_image'],
-      relations: ['media'],
+      relations: ['media', 'choices'],
+      order: { id: 'ASC', choices: { id: 'ASC' } },
     });
     if (!question) {
       throw new NotFoundException('Question not found');
@@ -231,7 +233,11 @@ export class QuestionsService {
 
     const media = question.media;
 
-    await this.questionRepository.remove(question);
+    // The choices first: their foreign key does not cascade.
+    await this.questionRepository.manager.transaction(async (manager) => {
+      await manager.delete(Choice, { question: { id: question.id } });
+      await manager.remove(question);
+    });
 
     if (media) {
       await this.mediaRepository.remove(media);

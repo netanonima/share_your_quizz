@@ -54,18 +54,23 @@ export class QuizzsService {
     return thisQuizz;
   }
 
+  /** The user's quizzes, with their number of questions and of leaderboards. */
   async findAll(user: User): Promise<Quizz[]> {
-    return this.quizzRepository.find({
-      where: { user: { id: user.id } },
-      select: [
-        'id',
-        'quizz',
-        'created_on',
-        'modified_on',
-        'param_shuffle_questions',
-        'param_shuffle_choices',
-      ],
-    });
+    return this.quizzRepository
+      .createQueryBuilder('quizz')
+      .select([
+        'quizz.id',
+        'quizz.quizz',
+        'quizz.created_on',
+        'quizz.modified_on',
+        'quizz.param_shuffle_questions',
+        'quizz.param_shuffle_choices',
+      ])
+      .loadRelationCountAndMap('quizz.questions_count', 'quizz.questions')
+      .loadRelationCountAndMap('quizz.leaderboards_count', 'quizz.leaderboards')
+      .where('quizz.userId = :userId', { userId: user.id })
+      .orderBy('quizz.id', 'ASC')
+      .getMany();
   }
 
   async update(

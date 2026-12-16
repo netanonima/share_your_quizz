@@ -1,37 +1,34 @@
-<h1 i18n>Login</h1>
-<form [formGroup]="loginForm" class="form-fields" @fadeInOut (ngSubmit)="login()">
-  <div>
-    <mat-form-field>
-      <mat-label i18n>Enter your username</mat-label>
-      <input matInput placeholder="James1234" formControlName="username" required>
-      <mat-icon matSuffix>person_outline</mat-icon>
-      @if ((loginForm.get('username')?.invalid)) {
-        <mat-error>
-          {{getErrorMessage('username')}}
-        </mat-error>
-      }
-    </mat-form-field>
-  </div>
+<div class="ui-auth">
+  <div class="ui-auth-card">
+    <h1 i18n="@@loginTitle">Log in</h1>
+    <p class="lead" i18n="@@loginLead">To create and run your quizzes. Players don't need an account.</p>
 
-  <div>
-    <mat-form-field>
-      <mat-label i18n>Enter your password</mat-label>
-      <input type="password" matInput placeholder="********" formControlName="password" required>
-      <mat-icon matSuffix>password_outline</mat-icon>
-      @if ((loginForm.get('passwords.password')?.invalid)) {
-        <mat-error>
-          {{getErrorMessage('passwords.password')}}
-        </mat-error>
-      }
-    </mat-form-field>
-  </div>
+    <form [formGroup]="loginForm" (ngSubmit)="login()">
+      <mat-form-field>
+        <mat-label i18n="@@usernameLabel">Username</mat-label>
+        <input matInput formControlName="username" autocomplete="username" autocapitalize="none">
+        <mat-error>{{ error('username') }}</mat-error>
+      </mat-form-field>
 
-  <div class="form-buttons">
-    <button type="submit" mat-stroked-button color="primary" [disabled]="loginForm.invalid" i18n>Login</button>
-    <button mat-stroked-button color="accent" (click)="cancel()" i18n>Cancel</button>
-  </div>
+      <mat-form-field>
+        <mat-label i18n="@@passwordLabel">Password</mat-label>
+        <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="current-password">
+        <button mat-icon-button matSuffix type="button" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword" i18n-aria-label="@@showPassword" aria-label="Show the password">
+          <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+        <mat-error>{{ error('password') }}</mat-error>
+      </mat-form-field>
 
-  <div class="password-reset-link">
-    <a [routerLink]="['/reset-password-retrieve']" i18n>Forgot password?</a>
+      <div class="row-end">
+        <a class="ui-link" routerLink="/reset-password-retrieve" i18n="@@forgotPassword">Forgot password?</a>
+      </div>
+
+      <button matButton="filled" class="submit" type="submit" [disabled]="sending" i18n="@@loginSubmit">Log in</button>
+    </form>
+
+    <p class="alt">
+      <span i18n="@@noAccount">No account yet?</span>
+      <a class="ui-link" routerLink="/register" i18n="@@createOne">Create one</a>
+    </p>
   </div>
-</form>
+</div>
