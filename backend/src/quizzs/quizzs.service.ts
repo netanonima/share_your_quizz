@@ -14,7 +14,6 @@ import { Choice } from 'choices/entities/choice.entity';
 import { Media } from 'medias/entities/media.entity';
 import { User } from 'users/entities/user.entity';
 import { Session } from 'sessions/entities/session.entity';
-import moment from 'moment';
 
 @Injectable()
 export class QuizzsService {

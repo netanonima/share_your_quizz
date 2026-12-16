@@ -10,12 +10,13 @@ import { ForgotPasswordDto } from './dto/forgot-password';
 import * as argon2 from 'argon2';
 import { InjectRepository } from '@nestjs/typeorm';
 import { User } from 'users/entities/user.entity';
-import { MoreThan, Repository } from 'typeorm';
+import { IsNull, MoreThan, Repository } from 'typeorm';
 import { MailService } from 'mail/mail.service';
 import { ForgotPasswordRetrieveDto } from 'users/dto/forgot-password-retrieve.dto';
-import * as moment from 'moment';
+import moment from 'moment';
 import { ConfigService } from '@nestjs/config';
 import { ConfirmAccountDto } from 'users/dto/confirm-account.dto';
+import { randomBytes } from 'crypto';
 
 @Injectable()
 export class UsersService {
@@ -32,7 +33,7 @@ export class UsersService {
     user.password = await this.hashPassword(createUserDto.password);
     user.email = createUserDto.email;
     user.language = createUserDto.language;
-    user.confirmation_token = Math.random().toString(36).slice(2);
+    user.confirmation_token = this.generateToken();
     user.confirm_before = moment()
       .add(this.config.get('HOURS_FOR_ACCOUNT_CONFIRMATION'), 'hours')
       .toDate();
@@ -46,7 +47,9 @@ export class UsersService {
       try {
         return await this.userRepository.save(user);
       } catch (error) {
-        throw new BadRequestException('Failed to create user.');
+        throw new BadRequestException('Failed to create user.', {
+          cause: error,
+        });
       }
     } else {
       try {
@@ -61,7 +64,9 @@ export class UsersService {
 
         return await this.userRepository.save(user);
       } catch (error) {
-        throw new BadRequestException('Failed to create user.');
+        throw new BadRequestException('Failed to create user.', {
+          cause: error,
+        });
       }
     }
   }
@@ -74,7 +79,7 @@ export class UsersService {
         username: confirmAccountDto.username,
         confirmation_token: confirmAccountDto.confirmation_token,
         confirm_before: MoreThan(currentTime),
-        account_confirmed_on: null,
+        account_confirmed_on: IsNull(),
       },
     });
 
@@ -91,7 +96,9 @@ export class UsersService {
     try {
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException('Failed to confirm account.');
+      throw new BadRequestException('Failed to confirm account.', {
+        cause: error,
+      });
     }
   }
 
@@ -110,7 +117,7 @@ export class UsersService {
       );
     }
 
-    user.confirmation_token = Math.random().toString(36).slice(2);
+    user.confirmation_token = this.generateToken();
     user.confirm_before = moment()
       .add(this.config.get('MINUTES_FOR_PASSWORD_RESET'), 'minutes')
       .toDate();
@@ -126,7 +133,9 @@ export class UsersService {
       );
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException('Failed to update password.');
+      throw new BadRequestException('Failed to update password.', {
+        cause: error,
+      });
     }
   }
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
@@ -153,22 +162,21 @@ export class UsersService {
     }
 
     user.password = await this.hashPassword(forgotPasswordDto.password);
-    if (user.account_confirmed_on === null) {
-      user.confirmation_token = Math.random().toString(36).slice(2);
-      user.confirm_before = moment()
-        .add(this.config.get('HOURS_FOR_ACCOUNT_CONFIRMATION'), 'hours')
-        .toDate();
-    } else {
-      user.confirmation_token = null;
-      user.confirm_before = null;
-    }
+    user.confirmation_token = null;
+    user.confirm_before = null;
 
     try {
       return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException('Failed to update password.');
+      throw new BadRequestException('Failed to update password.', {
+        cause: error,
+      });
     }
   }
+  private generateToken(): string {
+    return randomBytes(8).toString('hex');
+  }
+
   private async hashPassword(password: string): Promise<string> {
     return await argon2.hash(password);
   }
@@ -189,7 +197,7 @@ export class UsersService {
     try {
       return await argon2.verify(storedPasswordHash, enteredPassword);
     } catch (err) {
-      throw new UnauthorizedException('Invalid credentials');
+      throw new UnauthorizedException('Invalid credentials', { cause: err });
     }
   }
 

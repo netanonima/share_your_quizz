@@ -1,2 +1,12 @@
 .idea/
 .vscode/
+.env
+node_modules/
+local-data/*
+!local-data/db-init/
+local-data/db-init/*
+!local-data/db-init/.gitkeep
+!local-data/media/
+local-data/media/*
+!local-data/media/.gitkeep
+data/

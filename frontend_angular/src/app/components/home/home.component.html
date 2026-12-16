@@ -5,6 +5,10 @@
 </div>
 
 <div class="home-buttons">
-  <button mat-stroked-button color="primary" routerLink="/login" *ngIf="!authService.isAuthenticated()" i18n>Login</button>
-  <button mat-stroked-button color="primary" routerLink="/quizzes" *ngIf="authService.isAuthenticated()" i18n>Manage your quizzes</button>
+  @if (!authService.isAuthenticated()) {
+    <button mat-stroked-button color="primary" routerLink="/login" i18n>Login</button>
+  }
+  @if (authService.isAuthenticated()) {
+    <button mat-stroked-button color="primary" routerLink="/quizzes" i18n>Manage your quizzes</button>
+  }
 </div>

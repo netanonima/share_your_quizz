@@ -1,28 +1,29 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormControl, Validators, FormGroup, AbstractControl } from '@angular/forms';
 import {ApiService} from "../../services/api/api.service";
-import {HttpErrorResponse} from "@angular/common/http";
+import { HttpErrorResponse } from "@angular/common/http";
 import {LoginResponse} from "./login-response";
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {Router} from "@angular/router";
-import * as moment from "moment";
+import moment from 'moment';
 
 @Component({
-  selector: 'app-login',
-  templateUrl: './login.component.html',
-  styleUrls: ['./login.component.scss'],
-  animations: [
-    trigger('fadeInOut', [
-      state('in', style({opacity: 1})),
-      transition(':enter', [
-        style({opacity: 0}),
-        animate(600 )
-      ]),
-      transition(':leave',
-        animate(600, style({opacity: 0})))
-    ])
-  ]
+    selector: 'app-login',
+    templateUrl: './login.component.html',
+    styleUrls: ['./login.component.scss'],
+    animations: [
+        trigger('fadeInOut', [
+            state('in', style({ opacity: 1 })),
+            transition(':enter', [
+                style({ opacity: 0 }),
+                animate(600)
+            ]),
+            transition(':leave', animate(600, style({ opacity: 0 })))
+        ])
+    ],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class LoginComponent {
   loginForm: FormGroup = new FormGroup({

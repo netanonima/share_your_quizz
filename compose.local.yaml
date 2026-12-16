@@ -1,0 +1,75 @@
+# Full local test (PC): database + backend + frontend.
+#   docker compose -f compose.local.yaml up -d --build
+# Site: http://localhost:8080   API: http://localhost:3000   phpMyAdmin: http://localhost:8081
+# To start from a copy of the real database, put a .sql dump in local-data/db-init/ BEFORE the first start.
+name: share-your-quizz-local
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_ROOT_PASSWORD: root
+      MARIADB_DATABASE: share_your_quizz
+      MARIADB_USER: share_your_quizz
+      MARIADB_PASSWORD: local-password
+    volumes:
+      - db-data:/var/lib/mysql
+      - ./local-data/db-init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: share_your_quizz
+      DB_PASS: local-password
+      DB_NAME: share_your_quizz
+      DB_SYNCHRONIZE: "true"
+      DB_LOGGING: "false"
+      JWT_SECRET: local-only-secret-change-me
+      BACKEND_PORT: 3000
+      FRONTEND_URL: http://localhost:8080
+      EMAIL_HOST: ""
+      EMAIL_USER: ""
+      EMAIL_PASSWORD: ""
+      HOURS_FOR_ACCOUNT_CONFIRMATION: 2
+      MINUTES_FOR_PASSWORD_RESET: 15
+      MEDIA_PATH: /var/www/media
+      FFMPEG_PATH: /usr/bin/ffmpeg
+      IMAGE_CONVERTED_MAX_WIDTH: 1920
+      IMAGE_CONVERTED_MAX_HEIGHT: 1080
+      AUDIO_CONVERTED_QUALITY: 192
+    volumes:
+      - ./local-data/media:/var/www/media
+
+  frontend:
+    build:
+      context: ./frontend_angular
+      args:
+        NG_CONFIGURATION: local
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+  phpmyadmin:
+    image: phpmyadmin:5
+    depends_on:
+      - db
+    environment:
+      PMA_HOST: db
+    ports:
+      - "8081:80"
+
+volumes:
+  db-data:

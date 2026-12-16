@@ -1,12 +1,12 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ApiService} from "../../services/api/api.service";
 import {Sort} from "@angular/material/sort";
-import * as moment from 'moment';
+import moment from 'moment';
 import {Router} from "@angular/router";
 import {MatDialog } from "@angular/material/dialog";
 import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmation/delete-confirmation.component";
 import {LoginResponse} from "../login/login-response";
-import {HttpErrorResponse} from "@angular/common/http";
+import { HttpErrorResponse } from "@angular/common/http";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {NewElementComponent} from "../../modal-dialogs/new-element/new-element.component";
 import { Quizz } from "./quizz.interface";
@@ -15,9 +15,11 @@ import {ManageQuizzParamsComponent} from "../../modal-dialogs/manage-quizz-param
 // import 'moment/locale/en-US';
 
 @Component({
-  selector: 'app-quizzes',
-  templateUrl: './quizzes.component.html',
-  styleUrls: ['./quizzes.component.scss'],
+    selector: 'app-quizzes',
+    templateUrl: './quizzes.component.html',
+    styleUrls: ['./quizzes.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class QuizzesComponent implements OnInit{
   public data: Quizz[] = [];

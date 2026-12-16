@@ -1,9 +1,11 @@
-import {Component, OnInit, Input, OnChanges} from '@angular/core';
+import {Component, OnInit, Input, OnChanges, ChangeDetectionStrategy} from '@angular/core';
 
 @Component({
-  selector: 'app-answer-distribution',
-  templateUrl: './answer-distribution.component.html',
-  styleUrls: ['./answer-distribution.component.scss']
+    selector: 'app-answer-distribution',
+    templateUrl: './answer-distribution.component.html',
+    styleUrls: ['./answer-distribution.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AnswerDistributionComponent implements OnInit, OnChanges {
   public maxHeight: number = 180;

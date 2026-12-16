@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ApiService} from "../../services/api/api.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
@@ -7,14 +7,16 @@ import {Sort} from "@angular/material/sort";
 import {Choice} from "./choice.interface";
 import {NewElementComponent} from "../../modal-dialogs/new-element/new-element.component";
 import {Question} from "../questions/question.interface";
-import {HttpErrorResponse} from "@angular/common/http";
+import { HttpErrorResponse } from "@angular/common/http";
 import {RenameElementComponent} from "../../modal-dialogs/rename-element/rename-element.component";
 import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmation/delete-confirmation.component";
 
 @Component({
-  selector: 'app-choices',
-  templateUrl: './choices.component.html',
-  styleUrls: ['./choices.component.scss']
+    selector: 'app-choices',
+    templateUrl: './choices.component.html',
+    styleUrls: ['./choices.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class ChoicesComponent implements OnInit {
 

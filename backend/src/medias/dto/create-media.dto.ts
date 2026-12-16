@@ -1,10 +1,4 @@
-import {
-  IsNotEmpty,
-  IsString,
-  IsInt,
-  IsOptional,
-  IsNumber,
-} from 'class-validator';
+import { IsNotEmpty, IsString, IsInt, IsNumber } from 'class-validator';
 
 export class CreateMediaDto {
   @IsNotEmpty()

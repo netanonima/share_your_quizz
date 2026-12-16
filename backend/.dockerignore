@@ -1,0 +1,9 @@
+node_modules
+dist
+coverage
+test
+*.tsbuildinfo
+.env
+.git
+.vscode
+.idea

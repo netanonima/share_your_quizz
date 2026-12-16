@@ -1,4 +1,4 @@
-import { IsNotEmpty, IsInt, IsString } from 'class-validator';
+import { IsNotEmpty, IsInt } from 'class-validator';
 
 export class CreateSessionDto {
   @IsNotEmpty()

@@ -1,5 +1,7 @@
 <style>
 
 </style>
-<app-navbar *ngIf="showNavbar"></app-navbar>
+@if (showNavbar) {
+  <app-navbar></app-navbar>
+}
 <router-outlet name="playOutlet"></router-outlet>

@@ -23,7 +23,7 @@ import { ConfigService } from '@nestjs/config';
 import { SessionsService } from '../sessions/sessions.service';
 import { QuizzsService } from 'quizzs/quizzs.service';
 import * as fs from 'fs';
-import { v4 as uuidv4 } from 'uuid';
+import { randomUUID } from 'crypto';
 import { createHash } from 'crypto';
 
 @UseFilters(new WsExceptionFilter())
@@ -31,13 +31,8 @@ import { createHash } from 'crypto';
   namespace: 'play',
   cors: {
     origin: (origin, callback) => {
-      const configService = new ConfigService();
-      const allowedOrigin = configService.get('FRONTEND_URL');
-      if (!allowedOrigin || origin === allowedOrigin) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
+      const allowedOrigin = new ConfigService().get('FRONTEND_URL');
+      callback(null, !allowedOrigin || origin === allowedOrigin);
     },
     allowedHeaders: ['Content-Type', 'Authorization'],
     credentials: true,
@@ -158,7 +153,7 @@ export class PlaySocketsGateway {
     }
 
     function generateUserIdentifier(username) {
-      const uuid = uuidv4();
+      const uuid = randomUUID();
       const dataToHash = `${uuid}-${username}-${new Date().toISOString()}`;
       return createHash('sha256').update(dataToHash).digest('hex');
     }
@@ -245,7 +240,14 @@ export class PlaySocketsGateway {
         console.log(mediaPath);
         fs.readFile(mediaPath, (error, mediaData) => {
           if (error) {
-            console.log(error);
+            console.error(
+              `Media not found, question ${session.questions[i].id}: ${mediaPath}`,
+            );
+            session.questions[i].media = null;
+            j++;
+            if (j === session.questions.length) {
+              endingAction();
+            }
             return;
           }
           const mediaBase64 = Buffer.from(mediaData).toString('base64');
@@ -395,8 +397,8 @@ export class PlaySocketsGateway {
       currentQuestion.choices = currentQuestion.choices.sort((a, b) =>
         a.choiceId > b.choiceId ? 1 : -1,
       );
-      currentAdminQuestion.choices = currentAdminQuestion.choices.sort((a, b) =>
-        a.choiceId > b.choiceId ? 1 : -1,
+      currentAdminQuestion.choices = currentAdminQuestion.choices.sort(
+        (a, b) => (a.choiceId > b.choiceId ? 1 : -1),
       );
     }
 

@@ -124,3 +124,25 @@ footer{
   margin-bottom: 115px;
   min-height: 50%;
 }
+
+.fill {
+  width: 100%;
+  height: 100%;
+}
+
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+@media (min-width: 960px) {
+  .mobile-only {
+    display: none !important;
+  }
+}
+
+@media (max-width: 959.98px) {
+  .desktop-only {
+    display: none !important;
+  }
+}

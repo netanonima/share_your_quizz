@@ -1,20 +1,14 @@
-import {
-  ForbiddenException,
-  Injectable,
-  NotFoundException,
-  UseFilters,
-} from '@nestjs/common';
-import * as sharp from 'sharp';
+import { Injectable, UseFilters } from '@nestjs/common';
+import sharp from 'sharp';
 import { promises as fs } from 'fs';
-import * as ffmpeg from 'fluent-ffmpeg';
-import ffmpegStatic from 'ffmpeg-static';
+import ffmpeg from 'fluent-ffmpeg';
 import { Readable } from 'stream';
 import { ConfigService } from '@nestjs/config';
 import { MediasExceptionsFilter } from 'medias/medias-exceptions.filter';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Media } from 'medias/entities/media.entity';
-import { dirname, join } from 'path';
+import { dirname } from 'path';
 
 @Injectable()
 export class MediasService {
@@ -32,15 +26,15 @@ export class MediasService {
     try {
       const resizedImageBuffer = await sharp(imageBuffer)
         .resize({
-          width: this.config.get('MAX_WIDTH'),
-          height: this.config.get('MAX_HEIGHT'),
+          width: Number(this.config.get('IMAGE_CONVERTED_MAX_WIDTH', 1920)),
+          height: Number(this.config.get('IMAGE_CONVERTED_MAX_HEIGHT', 1080)),
           fit: sharp.fit.inside,
           withoutEnlargement: true,
         })
         .toBuffer();
       return resizedImageBuffer;
     } catch (error) {
-      throw new Error(`An error occurred: ${error.message}`);
+      throw new Error(`An error occurred: ${error.message}`, { cause: error });
     }
   }
 
@@ -67,7 +61,7 @@ export class MediasService {
       }
     } catch (err) {
       console.error('Error during file/folder deletion', err);
-      throw new Error('Error during file/folder deletion');
+      throw new Error('Error during file/folder deletion', { cause: err });
     }
   }
 
@@ -83,7 +77,7 @@ export class MediasService {
       await fs.mkdir(filePath, { recursive: true });
       await fs.writeFile(fullPath, buffer);
     } catch (err) {
-      throw new Error(err);
+      throw new Error(String(err), { cause: err });
     }
   }
 
@@ -181,7 +175,7 @@ export class MediasService {
       const fileBuffer = await fs.readFile(filePath);
       return fileBuffer.toString('base64');
     } catch (err) {
-      throw new Error(`Impossible de lire le fichier : ${err}`);
+      throw new Error(`Impossible de lire le fichier : ${err}`, { cause: err });
     }
   }
 }

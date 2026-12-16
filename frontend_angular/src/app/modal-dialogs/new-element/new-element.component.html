@@ -8,9 +8,11 @@
         <mat-label i18n>Enter your title</mat-label>
         <input matInput placeholder="your title" formControlName="value" required>
         <mat-icon matSuffix>match_case</mat-icon>
-        <mat-error *ngIf="(newElementForm.get('value')?.invalid)">
-          {{getErrorMessage('value')}}
-        </mat-error>
+        @if ((newElementForm.get('value')?.invalid)) {
+          <mat-error>
+            {{getErrorMessage('value')}}
+          </mat-error>
+        }
       </mat-form-field>
     </div>
   </form>

@@ -10,24 +10,30 @@
       <th i18n>Actions</th>
     </tr>
 
-    <tr *ngFor="let choice of sortedData">
-      <td class="shorter-on-small">{{ choice.choice }}</td>
-      <td>
-        <button *ngIf="choice.is_correct" mat-icon-button color="primary" (click)="isCorrectToggle(choice.id)" matTooltip="Yes" [matTooltipPosition]="'right'">
-          <mat-icon>add</mat-icon>
-        </button>
-        <button *ngIf="!choice.is_correct" mat-icon-button color="primary" (click)="isCorrectToggle(choice.id)" matTooltip="No" [matTooltipPosition]="'right'">
-          <mat-icon>remove</mat-icon>
-        </button>
-      </td>
-      <td>
-        <button mat-icon-button color="primary" (click)="rename(choice.id)">
-          <mat-icon>abc</mat-icon>
-        </button>
-        <button mat-icon-button color="warn" (click)="delete(choice.id)">
-          <mat-icon>delete</mat-icon>
-        </button>
-      </td>
-    </tr>
+    @for (choice of sortedData; track choice) {
+      <tr>
+        <td class="shorter-on-small">{{ choice.choice }}</td>
+        <td>
+          @if (choice.is_correct) {
+            <button mat-icon-button color="primary" (click)="isCorrectToggle(choice.id)" matTooltip="Yes" [matTooltipPosition]="'right'">
+              <mat-icon>add</mat-icon>
+            </button>
+          }
+          @if (!choice.is_correct) {
+            <button mat-icon-button color="primary" (click)="isCorrectToggle(choice.id)" matTooltip="No" [matTooltipPosition]="'right'">
+              <mat-icon>remove</mat-icon>
+            </button>
+          }
+        </td>
+        <td>
+          <button mat-icon-button color="primary" (click)="rename(choice.id)">
+            <mat-icon>abc</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="delete(choice.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </tr>
+    }
   </table>
 </div>

@@ -5,9 +5,11 @@
       <mat-label i18n>Enter your username</mat-label>
       <input matInput placeholder="yourNickname" formControlName="username" required>
       <mat-icon matSuffix>person_outline</mat-icon>
-      <mat-error *ngIf="(confirmAccountForm.get('username')?.invalid)">
-        {{getErrorMessage('username')}}
-      </mat-error>
+      @if ((confirmAccountForm.get('username')?.invalid)) {
+        <mat-error>
+          {{getErrorMessage('username')}}
+        </mat-error>
+      }
     </mat-form-field>
   </div>
 
@@ -16,9 +18,11 @@
       <mat-label i18n>Enter your password</mat-label>
       <input type="password" matInput placeholder="********" formControlName="confirmationToken" required>
       <mat-icon matSuffix>password_outline</mat-icon>
-      <mat-error *ngIf="(confirmAccountForm.get('confirmationToken')?.invalid)">
-        {{getErrorMessage('confirmationToken')}}
-      </mat-error>
+      @if ((confirmAccountForm.get('confirmationToken')?.invalid)) {
+        <mat-error>
+          {{getErrorMessage('confirmationToken')}}
+        </mat-error>
+      }
     </mat-form-field>
   </div>
 
