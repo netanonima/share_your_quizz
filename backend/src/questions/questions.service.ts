@@ -11,6 +11,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Quizz } from 'quizzs/entities/quizz.entity';
 import { User } from 'users/entities/user.entity';
+import { Choice } from 'choices/entities/choice.entity';
 import { Media } from 'medias/entities/media.entity';
 import { MediasService } from 'medias/medias.service';
 import { ConfigService } from '@nestjs/config';
@@ -231,7 +232,11 @@ export class QuestionsService {
 
     const media = question.media;
 
-    await this.questionRepository.remove(question);
+    // The choices first: their foreign key does not cascade.
+    await this.questionRepository.manager.transaction(async (manager) => {
+      await manager.delete(Choice, { question: { id: question.id } });
+      await manager.remove(question);
+    });
 
     if (media) {
       await this.mediaRepository.remove(media);
