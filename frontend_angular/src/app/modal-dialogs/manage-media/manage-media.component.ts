@@ -25,6 +25,16 @@ export class ManageMediaComponent {
     file: new FormControl('', [Validators.required])
   });
   fileName: string = '';
+  listenFirst = false;
+  progressiveImage = false;
+
+  /** What the existing media is, from its extension. */
+  get mediaKind(): 'image' | 'sound' | null {
+    const ext = String(this.data?.extension ?? '').toLowerCase();
+    if (['png', 'jpg', 'jpeg', 'gif', 'webp'].includes(ext)) return 'image';
+    if (['mp3', 'ogg', 'wav', 'm4a', 'mp4', 'webm'].includes(ext)) return 'sound';
+    return null;
+  }
 
   triggerFileInput() {
     const fileInput = document.getElementById('fileInput') as HTMLInputElement;
@@ -53,8 +63,16 @@ export class ManageMediaComponent {
     public dialogRef: MatDialogRef<ManageMediaComponent>,
     @Inject(MAT_DIALOG_DATA) public data: any
   ) {
-      console.log('data');
-      console.log(data);
+      this.listenFirst = !!data?.listen_first;
+      this.progressiveImage = !!data?.progressive_image;
+  }
+
+  submitOptions(){
+    this.dialogRef.close({
+      options: this.mediaKind === 'image'
+        ? { progressive_image: this.progressiveImage }
+        : { listen_first: this.listenFirst }
+    });
   }
 
 

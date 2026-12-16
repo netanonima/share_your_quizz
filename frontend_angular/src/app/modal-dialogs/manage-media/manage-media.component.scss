@@ -6,3 +6,13 @@
 .custom-file-input .mat-form-field-outline-thick {
   border-width: 4px; /* Épaisseur de la bordure */
 }
+
+.options {
+  margin-bottom: 16px;
+
+  .hint {
+    margin: 4px 0 0 40px;
+    color: rgba(0, 0, 0, 0.6);
+    font-size: 13px;
+  }
+}
