@@ -80,8 +80,6 @@ export class HostComponent implements OnInit, OnDestroy {
   private frame = 0;
   private animatedBoard = -1;
   private animatedPodium = false;
-  private readonly reducedMotion =
-    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   readonly joinUrl = computed(() => {
     const s = this.state();
@@ -122,7 +120,11 @@ export class HostComponent implements OnInit, OnDestroy {
     });
   });
   readonly podiumCaption = computed(() => {
-    const winner = this.state()?.ranking?.at(0)?.pseudo ?? '';
+    // Ex aequo winners are all named.
+    const winner = (this.state()?.ranking ?? [])
+      .filter((r) => r.rank === 1)
+      .map((r) => r.pseudo)
+      .join(' & ');
     switch (this.podiumStep()) {
       case 0:
         return $localize`:@@gamePodiumSuspense:And on the podium…`;
@@ -189,7 +191,9 @@ export class HostComponent implements OnInit, OnDestroy {
   });
 
   constructor() {
-    // Start the animations when their step begins (once per step).
+    // Start the animations when their step begins (once per step). They are
+    // part of the show for the audience in front of the TV, so they ignore
+    // the host computer's "reduce animations" setting.
     effect(() => {
       const s = this.state();
       if (!s) return;
@@ -218,11 +222,6 @@ export class HostComponent implements OnInit, OnDestroy {
 
   private playBoard(): void {
     this.stopAnimations();
-    if (this.reducedMotion) {
-      this.boardStage.set('after');
-      this.boardT.set(1);
-      return;
-    }
     this.boardStage.set('before');
     this.boardT.set(0);
     this.timers.push(
@@ -242,10 +241,6 @@ export class HostComponent implements OnInit, OnDestroy {
 
   private playPodium(): void {
     this.stopAnimations();
-    if (this.reducedMotion) {
-      this.podiumStep.set(3);
-      return;
-    }
     this.podiumStep.set(0);
     [1, 2, 3].forEach((step) =>
       this.timers.push(setTimeout(() => this.podiumStep.set(step), PODIUM_STEP_MS * step)),
