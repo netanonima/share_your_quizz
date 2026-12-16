@@ -1,7 +1,7 @@
 import {Component, OnInit} from '@angular/core';
 import {ApiService} from "../../services/api/api.service";
 import {Sort} from "@angular/material/sort";
-import * as moment from 'moment';
+import moment from 'moment';
 import {Router} from "@angular/router";
 import {MatDialog } from "@angular/material/dialog";
 import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmation/delete-confirmation.component";

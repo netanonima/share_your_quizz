@@ -6,7 +6,7 @@ import {LoginResponse} from "./login-response";
 import { trigger, state, style, animate, transition } from '@angular/animations';
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {Router} from "@angular/router";
-import * as moment from "moment";
+import moment from 'moment';
 
 @Component({
   selector: 'app-login',
