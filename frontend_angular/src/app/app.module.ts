@@ -27,7 +27,7 @@ import { MatDialogModule } from "@angular/material/dialog";
 import { DeleteConfirmationComponent } from './modal-dialogs/delete-confirmation/delete-confirmation.component';
 import { NewElementComponent } from './modal-dialogs/new-element/new-element.component';
 import { PlayComponent } from './components/play/play.component';
-import { QRCodeModule } from 'angularx-qrcode';
+import { QRCodeComponent } from 'angularx-qrcode';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { QuestionsComponent } from './components/questions/questions.component';
 import { RenameElementComponent } from './modal-dialogs/rename-element/rename-element.component';
@@ -76,7 +76,7 @@ import {MatCheckboxModule} from "@angular/material/checkbox";
         MatSortModule,
         MatDialogModule,
         FormsModule,
-        QRCodeModule,
+        QRCodeComponent,
         MatTooltipModule,
         MatMenuModule,
         MatCheckboxModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
