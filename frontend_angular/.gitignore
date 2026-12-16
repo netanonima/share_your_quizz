@@ -41,5 +41,3 @@ testem.log
 .DS_Store
 Thumbs.db
 
-# constants file
-/src/app/constants.ts
