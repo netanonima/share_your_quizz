@@ -36,10 +36,21 @@
           <mat-icon>tune</mat-icon>
           <span class="lbl" i18n="@@quizzSettings">Settings</span>
         </button>
-        <a matButton="outlined" [routerLink]="['/quizzes', q.id, 'leaderboards']" i18n-aria-label="@@quizzLeaderboards" aria-label="Leaderboards">
-          <mat-icon>leaderboard</mat-icon>
-          <span class="lbl" i18n="@@quizzLeaderboards">Leaderboards</span>
-        </a>
+        @if (q.leaderboards_count) {
+          <a matButton="outlined" [routerLink]="['/quizzes', q.id, 'leaderboards']" i18n-aria-label="@@quizzLeaderboards" aria-label="Leaderboards">
+            <mat-icon>leaderboard</mat-icon>
+            <span class="lbl" i18n="@@quizzLeaderboards">Leaderboards</span>
+            <span class="count">{{ q.leaderboards_count }}</span>
+          </a>
+        } @else {
+          <!-- A disabled button gets no hover: the wrapper carries the explanation. -->
+          <span class="why" [matTooltip]="noLeaderboardTooltip" matTooltipPosition="below" tabindex="0" [attr.aria-label]="noLeaderboardTooltip">
+            <button matButton="outlined" disabled tabindex="-1">
+              <mat-icon>leaderboard</mat-icon>
+              <span class="lbl" i18n="@@quizzLeaderboards">Leaderboards</span>
+            </button>
+          </span>
+        }
         <button mat-icon-button [matMenuTriggerFor]="quizzMenu" i18n-aria-label="@@moreActions" aria-label="More actions">
           <mat-icon>more_vert</mat-icon>
         </button>

@@ -53,10 +53,37 @@ h1 {
 
   .play { margin-left: 4px; }
 
+  .count {
+    display: inline-grid;
+    place-items: center;
+    min-width: 20px;
+    height: 20px;
+    margin-left: 8px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 10px;
+    background: var(--c-ink);
+    color: #fff;
+    font-size: 12px;
+    font-weight: 600;
+  }
+
+  // Disabled, with its explanation on hover / focus / long press.
+  .why {
+    display: inline-flex;
+    border-radius: 10px;
+    cursor: help;
+    outline: none;
+
+    &:focus-visible { box-shadow: 0 0 0 2px var(--c-ink); }
+    button { pointer-events: none; }
+  }
+
   @media (max-width: 600px) {
     width: 100%;
     .lbl { display: none; }
     [matButton='outlined'] { min-width: 44px; padding: 0 10px; }
+    .count { margin-left: 4px; }
     [matButton='outlined'] .mat-icon { margin: 0; }
     .play { flex: 1; order: -1; margin: 0 4px 0 0; }
   }

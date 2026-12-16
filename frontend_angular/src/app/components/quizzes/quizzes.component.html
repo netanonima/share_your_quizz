@@ -68,10 +68,21 @@
       <mat-icon>tune</mat-icon>
       <span i18n="@@quizzSettings">Settings</span>
     </button>
-    <a mat-menu-item [routerLink]="['/quizzes', q.id, 'leaderboards']">
-      <mat-icon>leaderboard</mat-icon>
-      <span i18n="@@quizzLeaderboards">Leaderboards</span>
-    </a>
+    @if (q.leaderboards_count) {
+      <a mat-menu-item [routerLink]="['/quizzes', q.id, 'leaderboards']">
+        <mat-icon>leaderboard</mat-icon>
+        <span i18n="@@quizzLeaderboards">Leaderboards</span>
+        <span class="menu-count">{{ q.leaderboards_count }}</span>
+      </a>
+    } @else {
+      <button mat-menu-item disabled class="menu-2l">
+        <mat-icon>leaderboard</mat-icon>
+        <span class="menu-2l-text">
+          <span i18n="@@quizzLeaderboards">Leaderboards</span>
+          <small i18n="@@noLeaderboardShort">None yet: save the scores at the end of a game</small>
+        </span>
+      </button>
+    }
     <button mat-menu-item class="menu-danger" (click)="remove(q)">
       <mat-icon>delete_outline</mat-icon>
       <span i18n="@@quizzDelete">Delete</span>

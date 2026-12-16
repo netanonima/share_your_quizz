@@ -44,6 +44,7 @@ export class QuizzComponent implements OnInit {
   readonly addMediaTooltip = $localize`:@@questionAddMedia:Add an image, a sound or a video`;
   readonly rightTooltip = $localize`:@@choiceIsRight:Right answer`;
   readonly markRightTooltip = $localize`:@@choiceMarkRight:Mark as a right answer`;
+  readonly noLeaderboardTooltip = $localize`:@@noLeaderboardYet:No leaderboard yet: at the end of a game, save the scores to create one.`;
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('quizzId'));

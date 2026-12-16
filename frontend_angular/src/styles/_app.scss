@@ -249,6 +249,35 @@
   --mat-button-text-label-text-color: var(--c-bad);
 }
 
+.menu-count {
+  margin-left: 10px;
+  padding: 1px 7px;
+  border-radius: 10px;
+  background: var(--c-sunk);
+  color: var(--c-ink-2);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+// A greyed menu entry with a line saying why.
+.menu-2l.mat-mdc-menu-item {
+  min-height: 56px;
+  max-width: 280px;
+
+  .menu-2l-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 6px 0;
+  }
+
+  small {
+    font-size: 12px;
+    line-height: 1.35;
+    white-space: normal;
+  }
+}
+
 .menu-danger.mat-mdc-menu-item {
   color: var(--c-bad);
   .mat-icon { color: var(--c-bad); }
