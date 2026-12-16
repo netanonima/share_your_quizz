@@ -219,8 +219,8 @@ export class GameService implements OnModuleInit, OnModuleDestroy {
         ? shuffle(choices)
         : choices.sort((a, b) => a.id - b.id),
       media,
-      listenFirst: false,
-      progressiveImage: false,
+      listenFirst: !!q.listen_first,
+      progressiveImage: !!q.progressive_image,
     };
   }
 

@@ -1,6 +1,6 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { CreateQuestionDto } from './create-question.dto';
-import { IsOptional, IsString, MaxLength } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateQuestionDto extends PartialType(CreateQuestionDto) {
   @IsOptional()
@@ -11,4 +11,12 @@ export class UpdateQuestionDto extends PartialType(CreateQuestionDto) {
   @IsString()
   @MaxLength(255)
   readonly mediaName: string;
+
+  @IsOptional()
+  @IsBoolean()
+  readonly listen_first: boolean;
+
+  @IsOptional()
+  @IsBoolean()
+  readonly progressive_image: boolean;
 }
