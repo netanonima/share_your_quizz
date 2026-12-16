@@ -6,7 +6,7 @@ import {MatSnackBar} from "@angular/material/snack-bar";
 import {MatDialog} from "@angular/material/dialog";
 import {Sort} from "@angular/material/sort";
 import {NewElementComponent} from "../../modal-dialogs/new-element/new-element.component";
-import {HttpErrorResponse} from "@angular/common/http";
+import { HttpErrorResponse } from "@angular/common/http";
 import {RenameElementComponent} from "../../modal-dialogs/rename-element/rename-element.component";
 import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmation/delete-confirmation.component";
 import {ManageMediaComponent} from "../../modal-dialogs/manage-media/manage-media.component";

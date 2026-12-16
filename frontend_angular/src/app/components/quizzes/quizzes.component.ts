@@ -6,7 +6,7 @@ import {Router} from "@angular/router";
 import {MatDialog } from "@angular/material/dialog";
 import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmation/delete-confirmation.component";
 import {LoginResponse} from "../login/login-response";
-import {HttpErrorResponse} from "@angular/common/http";
+import { HttpErrorResponse } from "@angular/common/http";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {NewElementComponent} from "../../modal-dialogs/new-element/new-element.component";
 import { Quizz } from "./quizz.interface";

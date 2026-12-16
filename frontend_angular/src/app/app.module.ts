@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { HttpClientModule } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
@@ -39,52 +39,45 @@ import { AnswerDistributionComponent } from './components/answer-distribution/an
 import { ManageQuizzParamsComponent } from './modal-dialogs/manage-quizz-params/manage-quizz-params.component';
 import {MatCheckboxModule} from "@angular/material/checkbox";
 
-@NgModule({
-  declarations: [
-    AppComponent,
-    NavbarComponent,
-    HomeComponent,
-    LoginComponent,
-    RegisterComponent,
-    FooterComponent,
-    ConfirmAccountComponent,
-    ResetPasswordComponent,
-    ResetPasswordRetrieveComponent,
-    QuizzesComponent,
-    PageNotFoundComponent,
-    DeleteConfirmationComponent,
-    NewElementComponent,
-    PlayComponent,
-    QuestionsComponent,
-    RenameElementComponent,
-    ChoicesComponent,
-    ManageMediaComponent,
-    AnswerDistributionComponent,
-    ManageQuizzParamsComponent
-  ],
-  imports: [
-    BrowserModule,
-    BrowserAnimationsModule,
-    DragDropModule,
-    HttpClientModule,
-    AppRoutingModule,
-    MatToolbarModule,
-    MatIconModule,
-    MatSidenavModule,
-    MatButtonModule,
-    MatInputModule,
-    ReactiveFormsModule,
-    MatListModule,
-    MatSnackBarModule,
-    MatSortModule,
-    MatDialogModule,
-    FormsModule,
-    QRCodeModule,
-    MatTooltipModule,
-    MatMenuModule,
-    MatCheckboxModule
-  ],
-  providers: [],
-  bootstrap: [AppComponent]
-})
+@NgModule({ declarations: [
+        AppComponent,
+        NavbarComponent,
+        HomeComponent,
+        LoginComponent,
+        RegisterComponent,
+        FooterComponent,
+        ConfirmAccountComponent,
+        ResetPasswordComponent,
+        ResetPasswordRetrieveComponent,
+        QuizzesComponent,
+        PageNotFoundComponent,
+        DeleteConfirmationComponent,
+        NewElementComponent,
+        PlayComponent,
+        QuestionsComponent,
+        RenameElementComponent,
+        ChoicesComponent,
+        ManageMediaComponent,
+        AnswerDistributionComponent,
+        ManageQuizzParamsComponent
+    ],
+    bootstrap: [AppComponent], imports: [BrowserModule,
+        BrowserAnimationsModule,
+        DragDropModule,
+        AppRoutingModule,
+        MatToolbarModule,
+        MatIconModule,
+        MatSidenavModule,
+        MatButtonModule,
+        MatInputModule,
+        ReactiveFormsModule,
+        MatListModule,
+        MatSnackBarModule,
+        MatSortModule,
+        MatDialogModule,
+        FormsModule,
+        QRCodeModule,
+        MatTooltipModule,
+        MatMenuModule,
+        MatCheckboxModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
 export class AppModule { }

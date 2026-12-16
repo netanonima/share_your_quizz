@@ -5,7 +5,7 @@ import {ApiService} from "../../services/api/api.service";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import {ActivatedRoute, Router} from "@angular/router";
 import {LoginResponse} from "../login/login-response";
-import {HttpErrorResponse} from "@angular/common/http";
+import { HttpErrorResponse } from "@angular/common/http";
 
 @Component({
   selector: 'app-confirm-account',

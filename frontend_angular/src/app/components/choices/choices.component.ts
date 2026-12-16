@@ -7,7 +7,7 @@ import {Sort} from "@angular/material/sort";
 import {Choice} from "./choice.interface";
 import {NewElementComponent} from "../../modal-dialogs/new-element/new-element.component";
 import {Question} from "../questions/question.interface";
-import {HttpErrorResponse} from "@angular/common/http";
+import { HttpErrorResponse } from "@angular/common/http";
 import {RenameElementComponent} from "../../modal-dialogs/rename-element/rename-element.component";
 import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmation/delete-confirmation.component";
 
