@@ -82,6 +82,9 @@
     },
     "@nestjs-modules/mailer": {
       "glob": "^15.0.5"
+    },
+    "@nestjs/cli": {
+      "minimatch": "^11.0.13"
     }
   },
   "jest": {
