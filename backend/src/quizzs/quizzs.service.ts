@@ -54,7 +54,7 @@ export class QuizzsService {
     return thisQuizz;
   }
 
-  /** The user's quizzes, with their number of questions (questions_count). */
+  /** The user's quizzes, with their number of questions and of leaderboards. */
   async findAll(user: User): Promise<Quizz[]> {
     return this.quizzRepository
       .createQueryBuilder('quizz')
@@ -67,6 +67,7 @@ export class QuizzsService {
         'quizz.param_shuffle_choices',
       ])
       .loadRelationCountAndMap('quizz.questions_count', 'quizz.questions')
+      .loadRelationCountAndMap('quizz.leaderboards_count', 'quizz.leaderboards')
       .where('quizz.userId = :userId', { userId: user.id })
       .orderBy('quizz.id', 'ASC')
       .getMany();

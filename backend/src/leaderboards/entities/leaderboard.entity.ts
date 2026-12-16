@@ -15,7 +15,10 @@ export class Leaderboard {
   @PrimaryGeneratedColumn()
   id: number;
 
-  @ManyToOne(() => Quizz, { onDelete: 'CASCADE', nullable: false })
+  @ManyToOne(() => Quizz, (quizz) => quizz.leaderboards, {
+    onDelete: 'CASCADE',
+    nullable: false,
+  })
   quizz: Quizz;
 
   @Column({ length: 80 })
