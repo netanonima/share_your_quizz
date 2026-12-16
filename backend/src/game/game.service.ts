@@ -7,7 +7,8 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { randomBytes, randomInt } from 'crypto';
-import { Repository } from 'typeorm';
+import { QueryFailedError, Repository } from 'typeorm';
+import { LeaderboardsService } from 'leaderboards/leaderboards.service';
 import { MediasService } from 'medias/medias.service';
 import { Question } from 'questions/entities/question.entity';
 import { QuizzsService } from 'quizzs/quizzs.service';
@@ -56,6 +57,7 @@ export class GameService implements OnModuleInit, OnModuleDestroy {
     private readonly quizzsService: QuizzsService,
     private readonly sessionsService: SessionsService,
     private readonly mediasService: MediasService,
+    private readonly leaderboards: LeaderboardsService,
     private readonly config: ConfigService,
   ) {}
 
@@ -191,13 +193,55 @@ export class GameService implements OnModuleInit, OnModuleDestroy {
     }
   }
 
+  /** A pseudo already in one of the quizz's leaderboards is taken. */
+  private pseudoUsedByQuizz(quizzId: number, key: string): Promise<boolean> {
+    return this.leaderboards.isPseudoTaken(quizzId, key);
+  }
+
+  /** Loads the quizz's leaderboards for the save step. */
+  async loadSaveOptions(game: Game): Promise<void> {
+    game.saveOptions = await this.leaderboards.listForQuizz(game.quizzId);
+  }
+
   /**
-   * Pseudos already stored for this quizz. Always false until the
-   * leaderboards exist (next patch).
+   * Adds every player's final score to a leaderboard (an existing one of
+   * the quizz, or a new one), then ends the game. Scores come from the
+   * game itself, never from a client.
    */
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  private async pseudoUsedByQuizz(quizzId: number, key: string) {
-    return false;
+  async saveScores(
+    game: Game,
+    target:
+      | { mode: 'existing'; leaderboardId: number }
+      | { mode: 'new'; name: string },
+  ): Promise<void> {
+    if (game.phase !== 'save') {
+      throw new GameError('NOT_NOW', 'The game is not over yet.');
+    }
+    try {
+      await this.leaderboards.saveScores(
+        game.quizzId,
+        game.sessionId,
+        target,
+        game.ranking().map((p) => ({
+          pseudo: p.pseudo,
+          pseudoKey: p.key,
+          score: p.score,
+          ip: p.ip,
+        })),
+      );
+    } catch (err) {
+      if (err instanceof QueryFailedError && /Duplicate/i.test(err.message)) {
+        throw new GameError(
+          'PSEUDO_CONFLICT',
+          'A pseudo of this game is already in a leaderboard of this quizz.',
+        );
+      }
+      if (err instanceof NotFoundException) {
+        throw new GameError('LEADERBOARD_NOT_FOUND', 'Leaderboard not found.');
+      }
+      throw err;
+    }
+    game.end(Date.now());
   }
 
   private toGameQuestion(q: Question, shuffleChoices: boolean): GameQuestion {

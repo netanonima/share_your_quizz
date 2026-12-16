@@ -23,8 +23,13 @@ export function normalizePseudo(raw: string): string | null {
   return pseudo;
 }
 
+/**
+ * Key used to compare pseudos: case and accents ignored ("Léa" = "lea"),
+ * like the database does, so a pseudo is never accepted here and refused
+ * when the scores are saved.
+ */
 export function pseudoKey(pseudo: string): string {
-  return pseudo.toLowerCase();
+  return pseudo.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
 }
 
 /**
@@ -47,6 +52,9 @@ export class Game {
   /** When the choices of the current question were shown. */
   openedAt = 0;
   hostSocketId: string | null = null;
+  /** Leaderboards the scores can be added to, loaded at the save step. */
+  saveOptions: { id: number; name: string; games: number; players: number }[] =
+    [];
   lastActivity: number;
   endedAt: number | null = null;
 

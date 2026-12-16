@@ -19,6 +19,7 @@ import { SessionsModule } from './sessions/sessions.module';
 import { AuthModule } from './auth/auth.module';
 import { PlaySocketsModule } from './play-sockets/play-sockets.module';
 import { GameModule } from './game/game.module';
+import { LeaderboardsModule } from './leaderboards/leaderboards.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { GameModule } from './game/game.module';
     AuthModule,
     PlaySocketsModule,
     GameModule,
+    LeaderboardsModule,
   ],
   controllers: [AppController],
   providers: [AppService],

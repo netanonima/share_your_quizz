@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from 'auth/auth.module';
+import { LeaderboardsModule } from 'leaderboards/leaderboards.module';
 import { MediasModule } from 'medias/medias.module';
 import { QuizzsModule } from 'quizzs/quizzs.module';
 import { Session } from 'sessions/entities/session.entity';
@@ -13,6 +14,7 @@ import { GameService } from './game.service';
   imports: [
     TypeOrmModule.forFeature([Session]),
     AuthModule,
+    LeaderboardsModule,
     MediasModule,
     QuizzsModule,
     SessionsModule,

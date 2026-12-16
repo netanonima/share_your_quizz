@@ -191,6 +191,7 @@ export class GameGateway
     const game = this.hostGame(client);
     game.advance(Date.now());
     if (game.phase === 'podium') await this.games.recordWinner(game);
+    if (game.phase === 'save') await this.games.loadSaveOptions(game);
     this.broadcast(game);
   }
 
@@ -207,12 +208,28 @@ export class GameGateway
   }
 
   @SubscribeMessage('host:save')
-  save(@ConnectedSocket() client: Socket, @MessageBody() dto: SaveDto) {
+  async save(@ConnectedSocket() client: Socket, @MessageBody() dto: SaveDto) {
     const game = this.hostGame(client);
     if (game.phase !== 'save') {
       throw new GameError('NOT_NOW', 'The game is not over yet.');
     }
-    if (dto.mode === 'none') game.end(Date.now());
+    if (dto.mode === 'none') {
+      game.end(Date.now());
+    } else if (dto.mode === 'existing') {
+      if (dto.leaderboardId === undefined) {
+        throw new GameError('LEADERBOARD_REQUIRED', 'Choose a leaderboard.');
+      }
+      await this.games.saveScores(game, {
+        mode: 'existing',
+        leaderboardId: dto.leaderboardId,
+      });
+    } else {
+      const name = (dto.name ?? '').trim();
+      if (!name) {
+        throw new GameError('NAME_REQUIRED', 'Give the leaderboard a name.');
+      }
+      await this.games.saveScores(game, { mode: 'new', name });
+    }
     this.broadcast(game);
   }
 

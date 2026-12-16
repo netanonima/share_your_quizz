@@ -69,6 +69,9 @@ export interface HostView {
       }[]
     | null;
   ranking: { id: string; pseudo: string; score: number; rank: number }[] | null;
+  /** At the save step: the quizz's leaderboards. */
+  leaderboards:
+    { id: number; name: string; games: number; players: number }[] | null;
   /** Media of the next question, to preload during the scoreboard. */
   preload: MediaView | null;
 }
@@ -225,6 +228,7 @@ export function hostView(game: Game, now: number): HostView {
           rank: p.rank,
         }))
       : null,
+    leaderboards: game.phase === 'save' ? game.saveOptions : null,
     preload:
       game.phase === 'scoreboard' || game.phase === 'lobby'
         ? mediaView(game, game.index + 1)

@@ -1,4 +1,11 @@
-import { IsIn, IsInt, IsString, Length, Min } from 'class-validator';
+import {
+  IsIn,
+  IsInt,
+  IsOptional,
+  IsString,
+  Length,
+  Min,
+} from 'class-validator';
 
 export class JoinDto {
   @IsString()
@@ -36,7 +43,17 @@ export class KickDto {
 }
 
 export class SaveDto {
-  // 'existing' and 'new' come with the leaderboards.
-  @IsIn(['none'])
-  mode: 'none';
+  @IsIn(['none', 'existing', 'new'])
+  mode: 'none' | 'existing' | 'new';
+
+  /** mode 'existing' */
+  @IsOptional()
+  @IsInt()
+  leaderboardId?: number;
+
+  /** mode 'new' */
+  @IsOptional()
+  @IsString()
+  @Length(1, 80)
+  name?: string;
 }

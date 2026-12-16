@@ -74,6 +74,14 @@ describe('pseudos', () => {
     expect(normalizePseudo('x'.repeat(21))).toBeNull();
   });
 
+  it('refuses a pseudo already in the game, whatever the accents', () => {
+    const game = newGame();
+    game.addPlayer('Léa', '1.1.1.1', T0);
+    expect(errorCode(() => game.addPlayer('lea', '1.1.1.2', T0))).toBe(
+      'PSEUDO_TAKEN',
+    );
+  });
+
   it('refuses a pseudo already in the game, whatever the case', () => {
     const game = newGame();
     game.addPlayer('Marco', '1.1.1.1', T0);
