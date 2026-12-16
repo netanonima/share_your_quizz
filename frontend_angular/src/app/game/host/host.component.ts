@@ -3,10 +3,13 @@ import {
   Component,
   HostListener,
   LOCALE_ID,
+  OnDestroy,
   OnInit,
   computed,
+  effect,
   inject,
   signal,
+  untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
@@ -15,25 +18,38 @@ import { BACKEND_URL } from '../../constants';
 import { AuthService } from '../../services/auth/auth.service';
 import { GameSocketService } from '../game-socket.service';
 import { HostView, MediaView } from '../game.types';
+import { AudioPlayerComponent, ProgressiveImageComponent } from '../media';
 import {
   ContinueButtonComponent,
   ShapeComponent,
   choiceClass,
 } from '../shared';
 
+/** Height of a scoreboard line, gap included. */
+const ROW_H = 48;
+const COUNT_MS = 1400;
+const PODIUM_STEP_MS = 1400;
 const STAGE_W = 1280;
 const STAGE_H = 720;
 
 @Component({
   selector: 'app-host',
   standalone: true,
-  imports: [NgTemplateOutlet, QRCodeComponent, RouterLink, ShapeComponent, ContinueButtonComponent],
+  imports: [
+    NgTemplateOutlet,
+    QRCodeComponent,
+    RouterLink,
+    ShapeComponent,
+    ContinueButtonComponent,
+    AudioPlayerComponent,
+    ProgressiveImageComponent,
+  ],
   providers: [GameSocketService],
   templateUrl: './host.component.html',
   styleUrl: './host.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class HostComponent implements OnInit {
+export class HostComponent implements OnInit, OnDestroy {
   private readonly game = inject(GameSocketService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
@@ -46,6 +62,26 @@ export class HostComponent implements OnInit {
   /** The stage is drawn at 1280×720 and scaled to the screen. */
   readonly scale = signal(1);
   readonly choiceClass = choiceClass;
+  readonly rowHeight = ROW_H;
+
+  // Scoreboard animation: 'before' (old scores, old order), 'count'
+  // (scores going up), 'after' (new order).
+  readonly boardStage = signal<'before' | 'count' | 'after'>('after');
+  readonly boardT = signal(1);
+  // Podium reveal: 0 suspense, 1 third, 2 second, 3 winner + confetti.
+  readonly podiumStep = signal(3);
+  readonly confetti = Array.from({ length: 44 }, (_, i) => ({
+    left: (i * 97) % 1270,
+    color: ['#e5484d', '#3e7bfa', '#f5b70a', '#22b07d', '#c9c0ff'][i % 5],
+    delay: ((i * 0.37) % 2.4).toFixed(2),
+    duration: (2.2 + (i % 5) * 0.3).toFixed(1),
+  }));
+  private timers: ReturnType<typeof setTimeout>[] = [];
+  private frame = 0;
+  private animatedBoard = -1;
+  private animatedPodium = false;
+  private readonly reducedMotion =
+    window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
 
   readonly joinUrl = computed(() => {
     const s = this.state();
@@ -63,6 +99,40 @@ export class HostComponent implements OnInit {
     return Array.from({ length: s.questionCount }, (_, i) =>
       i < current ? 'done' : i === current ? 'current' : '',
     );
+  });
+  readonly boardRows = computed(() => {
+    const s = this.state();
+    const rows = s?.scoreboard ?? [];
+    const stage = this.boardStage();
+    const t = this.boardT();
+    // Old order: by previous rank; newcomers to the top 10 come from below.
+    const before = [...rows].sort(
+      (a, b) => a.prevRank - b.prevRank || a.rank - b.rank,
+    );
+    return rows.map((r, i) => {
+      const pos = stage === 'after' ? i : before.indexOf(r);
+      return {
+        ...r,
+        top: pos * ROW_H,
+        shownRank: stage === 'after' ? r.rank : r.prevRank,
+        shownScore: Math.round(r.prevScore + r.gain * (stage === 'before' ? 0 : t)),
+        showGain: stage !== 'before' && r.gain > 0,
+        showMove: stage === 'after' && (s?.questionIndex ?? 0) > 0,
+      };
+    });
+  });
+  readonly podiumCaption = computed(() => {
+    const winner = this.state()?.ranking?.at(0)?.pseudo ?? '';
+    switch (this.podiumStep()) {
+      case 0:
+        return $localize`:@@gamePodiumSuspense:And on the podium…`;
+      case 1:
+        return $localize`:@@gamePodiumThird:Third place!`;
+      case 2:
+        return $localize`:@@gamePodiumSecond:Second place!`;
+      default:
+        return $localize`:@@gamePodiumWinner:${winner}:winner: wins!`;
+    }
   });
   readonly maxCount = computed(() =>
     Math.max(1, ...(this.state()?.distribution ?? []).map((d) => d.count)),
@@ -89,7 +159,10 @@ export class HostComponent implements OnInit {
       case 'scoreboard':
         return $localize`:@@gameHostNextQuestion:Next question`;
       case 'podium':
-        return $localize`:@@gameHostSaveScores:Save the scores`;
+        // Not before the winner is revealed.
+        return this.podiumStep() >= 3
+          ? $localize`:@@gameHostSaveScores:Save the scores`
+          : '';
       default:
         return '';
     }
@@ -114,6 +187,70 @@ export class HostComponent implements OnInit {
         return $localize`:@@gameErrGeneric:Something went wrong.`;
     }
   });
+
+  constructor() {
+    // Start the animations when their step begins (once per step).
+    effect(() => {
+      const s = this.state();
+      if (!s) return;
+      untracked(() => {
+        if (s.phase === 'scoreboard' && s.questionIndex !== this.animatedBoard) {
+          this.animatedBoard = s.questionIndex;
+          this.playBoard();
+        }
+        if (s.phase === 'podium' && !this.animatedPodium) {
+          this.animatedPodium = true;
+          this.playPodium();
+        }
+      });
+    });
+  }
+
+  ngOnDestroy(): void {
+    this.stopAnimations();
+  }
+
+  private stopAnimations(): void {
+    this.timers.forEach(clearTimeout);
+    this.timers = [];
+    cancelAnimationFrame(this.frame);
+  }
+
+  private playBoard(): void {
+    this.stopAnimations();
+    if (this.reducedMotion) {
+      this.boardStage.set('after');
+      this.boardT.set(1);
+      return;
+    }
+    this.boardStage.set('before');
+    this.boardT.set(0);
+    this.timers.push(
+      setTimeout(() => {
+        const start = performance.now();
+        const step = (now: number) => {
+          const p = Math.min(1, (now - start) / COUNT_MS);
+          this.boardStage.set('count');
+          this.boardT.set(1 - Math.pow(1 - p, 3));
+          if (p < 1) this.frame = requestAnimationFrame(step);
+          else this.timers.push(setTimeout(() => this.boardStage.set('after'), 250));
+        };
+        this.frame = requestAnimationFrame(step);
+      }, 600),
+    );
+  }
+
+  private playPodium(): void {
+    this.stopAnimations();
+    if (this.reducedMotion) {
+      this.podiumStep.set(3);
+      return;
+    }
+    this.podiumStep.set(0);
+    [1, 2, 3].forEach((step) =>
+      this.timers.push(setTimeout(() => this.podiumStep.set(step), PODIUM_STEP_MS * step)),
+    );
+  }
 
   ngOnInit(): void {
     this.fit();

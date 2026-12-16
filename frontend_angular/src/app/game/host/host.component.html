@@ -32,6 +32,10 @@
       </header>
 
       <main class="main">
+        @if (s.phase === 'listening' || s.phase === 'question') {
+          <!-- One branch for both: the media keeps playing when the choices appear -->
+          <ng-container *ngTemplateOutlet="question; context: { s: s }"></ng-container>
+        } @else {
         @switch (s.phase) {
           @case ('lobby') {
             <div class="lobby">
@@ -73,12 +77,6 @@
             </div>
           }
 
-          @case ('listening') {
-            <ng-container *ngTemplateOutlet="question; context: { s: s }"></ng-container>
-          }
-          @case ('question') {
-            <ng-container *ngTemplateOutlet="question; context: { s: s }"></ng-container>
-          }
 
           @case ('reveal') {
             @if (s.question; as q) {
@@ -107,19 +105,19 @@
 
           @case ('scoreboard') {
             <h1 class="g-display h1" i18n="@@gameRankingAfter">Ranking <span class="sub">after question {{ s.questionIndex + 1 }} / {{ s.questionCount }}</span></h1>
-            <ol class="board">
-              @for (r of s.scoreboard; track r.id) {
-                <li [class.top3]="r.rank <= 3">
-                  <span class="g-display rank">{{ r.rank }}</span>
+            <ol class="board" [style.height.px]="boardRows().length * rowHeight">
+              @for (r of boardRows(); track r.id) {
+                <li [class.top3]="r.shownRank <= 3" [style.top.px]="r.top">
+                  <span class="g-display rank">{{ r.shownRank }}</span>
                   <span class="avatar sm" [class]="avatar(r.pseudo)">{{ initial(r.pseudo) }}</span>
                   <span class="name">{{ r.pseudo }}</span>
                   <span class="move" [class.up]="move(r) > 0" [class.down]="move(r) < 0">
-                    @if (s.questionIndex > 0) {
+                    @if (r.showMove) {
                       @if (move(r) > 0) { ▲ {{ move(r) }} } @else if (move(r) < 0) { ▼ {{ -move(r) }} } @else { – }
                     }
                   </span>
-                  <span class="g-display gain">@if (r.gain > 0) { +{{ r.gain }} }</span>
-                  <span class="g-display score">{{ fmt(r.score) }}</span>
+                  <span class="g-display gain" [class.shown]="r.showGain">+{{ r.gain }}</span>
+                  <span class="g-display score">{{ fmt(r.shownScore) }}</span>
                 </li>
               }
             </ol>
@@ -150,6 +148,7 @@
             </div>
           }
         }
+        }
       </main>
 
       <footer class="bottom">
@@ -171,8 +170,9 @@
         <div class="preload" aria-hidden="true">
           @switch (m.type) {
             @case ('image') { <img [src]="mediaUrl(m)" alt=""> }
-            @case ('audio') { <audio [src]="mediaUrl(m)" preload="auto"></audio> }
-            @case ('video') { <video [src]="mediaUrl(m)" preload="auto" muted></video> }
+            <!-- same CORS mode as the players, or the browser cannot reuse the preloaded file -->
+            @case ('audio') { <audio [src]="mediaUrl(m)" preload="auto" crossorigin="anonymous"></audio> }
+            @case ('video') { <video [src]="mediaUrl(m)" preload="auto" muted crossorigin="anonymous"></video> }
           }
         </div>
       }
@@ -193,18 +193,19 @@
 <ng-template #question let-s="s">
   @if (s.question; as q) {
     <h1 class="g-display qtext">{{ q.text }}</h1>
-    <div class="qbody" [class.with-media]="!!q.media">
+    <div class="qbody" [class.with-media]="!!q.media" [class.listening]="!q.choicesVisible">
       @if (q.media; as m) {
         <figure class="media">
           @switch (m.type) {
-            @case ('image') { <img [src]="mediaUrl(m)" alt=""> }
-            @case ('audio') {
-              <div class="audio">
-                <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
-                <audio [src]="mediaUrl(m)" controls autoplay></audio>
-              </div>
+            @case ('image') {
+              @if (q.progressiveImage) {
+                <g-progressive-image [src]="mediaUrl(m)" [sinceMs]="q.openSinceMs" />
+              } @else {
+                <img [src]="mediaUrl(m)" alt="">
+              }
             }
-            @case ('video') { <video [src]="mediaUrl(m)" controls autoplay playsinline></video> }
+            @case ('audio') { <g-audio [src]="mediaUrl(m)" /> }
+            @case ('video') { <video [src]="mediaUrl(m)" controls autoplay playsinline crossorigin="anonymous"></video> }
           }
         </figure>
       }
@@ -227,11 +228,19 @@
 </ng-template>
 
 <ng-template #podiumTpl let-s="s">
+  @if (podiumStep() >= 3) {
+    <div class="confetti" aria-hidden="true">
+      @for (c of confetti; track $index) {
+        <span [style.left.px]="c.left" [style.background]="c.color" [style.animation-delay]="c.delay + 's'" [style.animation-duration]="c.duration + 's'"></span>
+      }
+    </div>
+  }
   <h1 class="g-display h1" i18n="@@gameFinalResults">Final results</h1>
+  <p class="g-display caption" aria-live="polite">{{ podiumCaption() }}</p>
   <div class="podium">
-    @for (p of podium(); track $index; let i = $index) {
+    @for (p of podium(); track $index) {
       @if (p) {
-        <div class="step" [class]="'place-' + p.rank">
+        <div class="step" [class]="'place-' + p.rank" [class.shown]="podiumStep() >= 4 - p.rank || (p.rank > 3 && podiumStep() >= 1)">
           <span class="avatar xl" [class]="avatar(p.pseudo)">{{ initial(p.pseudo) }}</span>
           <span class="pname">{{ p.pseudo }}</span>
           <span class="g-display pscore">{{ fmt(p.score) }} pts</span>
