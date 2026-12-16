@@ -17,7 +17,9 @@ import { MailService } from 'mail/mail.service';
       useFactory: async (config: ConfigService) => ({
         transport: {
           host: config.get('EMAIL_HOST'),
-          secure: false,
+          port: Number(config.get('EMAIL_PORT', 587)),
+          // 465 = implicit TLS; other ports use STARTTLS when available.
+          secure: Number(config.get('EMAIL_PORT', 587)) === 465,
           auth: {
             user: config.get('EMAIL_USER'),
             pass: config.get('EMAIL_PASSWORD'),

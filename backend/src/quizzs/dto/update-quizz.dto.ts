@@ -1,10 +1,11 @@
 import { PartialType } from '@nestjs/mapped-types';
 import { CreateQuizzDto } from './create-quizz.dto';
-import { IsBoolean, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsOptional, IsString, MaxLength } from 'class-validator';
 
 export class UpdateQuizzDto extends PartialType(CreateQuizzDto) {
   @IsOptional()
   @IsString()
+  @MaxLength(80)
   readonly quizz: string;
 
   @IsOptional()

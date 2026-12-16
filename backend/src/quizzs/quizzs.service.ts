@@ -14,6 +14,7 @@ import { Choice } from 'choices/entities/choice.entity';
 import { Media } from 'medias/entities/media.entity';
 import { User } from 'users/entities/user.entity';
 import { Session } from 'sessions/entities/session.entity';
+import { MediasService } from 'medias/medias.service';
 
 @Injectable()
 export class QuizzsService {
@@ -28,6 +29,7 @@ export class QuizzsService {
     private mediaRepository: Repository<Media>,
     @InjectRepository(Session)
     private sessionRepository: Repository<Session>,
+    private mediasService: MediasService,
   ) {}
   async create(
     currentUser: User,
@@ -133,6 +135,13 @@ export class QuizzsService {
       await this.sessionRepository.remove(sessions);
     }
 
+    const quizzId = quizz.id;
     await this.quizzRepository.remove(quizz);
+
+    try {
+      await this.mediasService.removeQuizzFolder(quizzId);
+    } catch (err) {
+      console.error(`Media folder of quizz ${quizzId} not deleted:`, err);
+    }
   }
 }

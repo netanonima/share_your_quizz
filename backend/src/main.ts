@@ -30,13 +30,14 @@ async function bootstrap() {
     app.set('trust proxy', trustProxy);
   }
 
+  const allowedOrigin = configService.get('FRONTEND_URL');
+  if (!allowedOrigin) {
+    console.warn('FRONTEND_URL is not set: CORS accepts every origin.');
+  }
   app.enableCors({
-    allowedHeaders: '*',
     origin: (origin, callback) => {
-      const allowedOrigin = configService.get('FRONTEND_URL');
       callback(null, !allowedOrigin || origin === allowedOrigin);
     },
-    credentials: true,
   });
   await app.listen(configService.get('BACKEND_PORT'));
 }
