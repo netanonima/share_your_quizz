@@ -20,11 +20,7 @@ async function bootstrap() {
     allowedHeaders: '*',
     origin: (origin, callback) => {
       const allowedOrigin = configService.get('FRONTEND_URL');
-      if (!allowedOrigin || origin === allowedOrigin) {
-        callback(null, true);
-      } else {
-        callback(new Error('Not allowed by CORS'));
-      }
+      callback(null, !allowedOrigin || origin === allowedOrigin);
     },
     credentials: true,
   });
