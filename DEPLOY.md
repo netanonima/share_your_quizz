@@ -17,14 +17,29 @@ Everything else can be rebuilt from this repository:
 1. Install Docker (on Synology: Container Manager) and Git.
 2. Clone the repository and go into its folder.
 3. Create `.env` from `.env.example` and fill in the values.
-4. Restore the data:
-   - copy a `.sql` dump into `data/db-init/`: it is imported automatically on the first start;
+4. Create the data folders: `mkdir -p data/db data/db-init data/media`. Docker usually creates
+   missing folders itself, but not on Synology ("Bind mount failed: ... does not exist").
+5. Restore the data:
+   - copy a `.sql` dump into `data/db-init/`: it is imported automatically on the first start
+     (`data/db` must be empty). It must be readable by everyone: `chmod 644`;
    - copy the media into `data/media/` (it must contain `quizzesMedias/...`).
    - a dump from before December 2026 needs the upgrade script: see
      [Upgrading a database from an older version](#upgrading-a-database-from-an-older-version).
-5. Start: `docker compose up -d --build`
-6. Configure the reverse proxy:
-   - `www.your-domain` -> port `FRONTEND_HOST_PORT` (8414 by default);
+6. Give the media folder to the backend, which runs as the user with uid 1000:
+
+       sudo chown -R 1000:1000 data/media
+       sudo chmod -R u+rwX,go+rX data/media
+
+   Without it, adding a medium fails with `EACCES: permission denied` in the backend's logs.
+   On Synology, if that error stays, the folder's ACLs win over these rights: remove them with
+   `sudo find data/media -exec synoacltool -del {} \;` and run the two commands again.
+   Check: `docker compose exec backend sh -c 'touch /var/www/media/t && rm /var/www/media/t && echo OK'`
+7. Start: `docker compose up -d --build`
+8. Configure the reverse proxy:
+   - `www.your-domain` -> port `FRONTEND_HOST_PORT` (8414 by default). Other names may point to
+     the same port (`your-domain` without www, the server's IP): the frontend redirects them to
+     `FRONTEND_URL`, the only address the API accepts. The proxy must pass the original `Host`
+     header (Synology's does);
    - `api.your-domain` -> port `BACKEND_HOST_PORT` (8413 by default), **with WebSocket support enabled**
      (live games use Socket.IO on `/socket.io/`).
    - the proxy must send the `X-Forwarded-For` header (`TRUST_PROXY=1` in `.env`):
