@@ -3,7 +3,6 @@ import {
   ConflictException,
   Injectable,
   NotFoundException,
-  UnauthorizedException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
 import { ForgotPasswordDto } from './dto/forgot-password';
@@ -52,37 +51,44 @@ export class UsersService {
       .add(this.config.get('HOURS_FOR_ACCOUNT_CONFIRMATION'), 'hours')
       .toDate();
 
-    if (
-      this.config.get('EMAIL_HOST') == '' ||
-      this.config.get('EMAIL_USER') == '' ||
-      this.config.get('EMAIL_PASSWORD') == '' ||
-      this.config.get('FRONTEND_URL') == ''
-    ) {
-      try {
-        return await this.userRepository.save(user);
-      } catch (error) {
-        throw new BadRequestException('Failed to create user.', {
-          cause: error,
-        });
-      }
-    } else {
+    // Without e-mail settings no confirmation link can be sent, so the
+    // account is confirmed right away (local/dev setups).
+    const emailEnabled = this.isEmailEnabled();
+    if (!emailEnabled) {
+      user.account_confirmed_on = new Date();
+      user.confirmation_token = null;
+      user.confirm_before = null;
+    }
+
+    let savedUser: User;
+    try {
+      savedUser = await this.userRepository.save(user);
+    } catch (error) {
+      throw new BadRequestException('Failed to create user.', {
+        cause: error,
+      });
+    }
+
+    if (emailEnabled) {
       try {
         await this.mailService.sendMail(
-          user.email,
-          user.username,
-          user.language,
+          savedUser.email,
+          savedUser.username,
+          savedUser.language,
           "'Share your quizz' account confirmation",
           user.confirmation_token,
           'account-confirmation',
         );
-
-        return await this.userRepository.save(user);
       } catch (error) {
-        throw new BadRequestException('Failed to create user.', {
-          cause: error,
-        });
+        await this.userRepository.remove(savedUser);
+        throw new BadRequestException(
+          'Failed to send the confirmation e-mail.',
+          { cause: error },
+        );
       }
     }
+
+    return savedUser;
   }
 
   async confirmAccount(confirmAccountDto: ConfirmAccountDto) {
@@ -125,10 +131,9 @@ export class UsersService {
       },
     });
 
+    // Same answer whether the e-mail exists or not.
     if (!user) {
-      throw new NotFoundException(
-        `User with e-mail ${forgotPasswordRetrieveDto.email} not found.`,
-      );
+      return;
     }
 
     user.confirmation_token = this.generateToken();
@@ -137,6 +142,7 @@ export class UsersService {
       .toDate();
 
     try {
+      await this.userRepository.save(user);
       await this.mailService.sendMail(
         user.email,
         user.username,
@@ -145,13 +151,13 @@ export class UsersService {
         user.confirmation_token,
         'password-reset',
       );
-      return await this.userRepository.save(user);
     } catch (error) {
-      throw new BadRequestException('Failed to update password.', {
+      throw new BadRequestException('Failed to send the reset e-mail.', {
         cause: error,
       });
     }
   }
+
   async forgotPassword(forgotPasswordDto: ForgotPasswordDto) {
     const currentTime = moment().toDate();
 
@@ -195,23 +201,21 @@ export class UsersService {
     return await argon2.hash(password);
   }
 
-  async validateUser(username: string, password: string): Promise<any> {
-    const user = await this.findOneByUsername(username);
-    if (user && (await argon2.verify(user.password, password))) {
-      const { password, ...result } = user;
-      return result;
-    }
-    return null;
-  }
+  private dummyHash?: Promise<string>;
 
+  // Verifies against a dummy hash when there is no stored hash, so that an
+  // unknown username takes as long as a wrong password.
   async comparePassword(
     enteredPassword: string,
-    storedPasswordHash: string,
+    storedPasswordHash: string | null,
   ): Promise<boolean> {
+    this.dummyHash ??= argon2.hash('timing-equalizer');
+    const hash = storedPasswordHash ?? (await this.dummyHash);
     try {
-      return await argon2.verify(storedPasswordHash, enteredPassword);
-    } catch (err) {
-      throw new UnauthorizedException('Invalid credentials', { cause: err });
+      const valid = await argon2.verify(hash, enteredPassword);
+      return storedPasswordHash !== null && valid;
+    } catch {
+      return false;
     }
   }
 
@@ -223,13 +227,16 @@ export class UsersService {
     return user;
   }
 
-  async findOneByUsername(username: string): Promise<User> {
-    const user = await this.userRepository.findOne({ where: { username } });
+  findByUsername(username: string): Promise<User | null> {
+    return this.userRepository.findOne({ where: { username } });
+  }
 
-    if (!user) {
-      throw new NotFoundException(`User with username ${username} not found`);
-    }
-
-    return user;
+  private isEmailEnabled(): boolean {
+    return Boolean(
+      this.config.get('EMAIL_HOST') &&
+      this.config.get('EMAIL_USER') &&
+      this.config.get('EMAIL_PASSWORD') &&
+      this.config.get('FRONTEND_URL'),
+    );
   }
 }
