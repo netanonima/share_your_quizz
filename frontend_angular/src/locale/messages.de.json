@@ -124,7 +124,6 @@
     "gameKick": "{$INTERPOLATION} entfernen",
     "gameKickHint": "Fahre über einen Spieler, um ihn zu entfernen.",
     "gameRightAnswer": "Richtige Antwort",
-    "gameRankingAfter": "Rangliste {$START_TAG_SPAN}nach Frage {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
     "gameSaveTitle": "Punkte speichern?",
     "gameSaveSub": "{$INTERPOLATION} · {$INTERPOLATION_1} Spieler",
     "gameDontSave": "Nicht speichern",
@@ -141,7 +140,6 @@
     "gameHostShowChoices": "Antworten anzeigen",
     "gameHostCloseQuestion": "Frage schliessen",
     "gameHostShowPodium": "Podest anzeigen",
-    "gameHostShowRanking": "Rangliste anzeigen",
     "gameHostNextQuestion": "Nächste Frage",
     "gameHostSaveScores": "Punkte speichern",
     "gameErrNoPlayers": "Es ist noch niemand beigetreten.",
@@ -201,6 +199,11 @@
     "gamePodiumOnScreen": "Das Podest ist auf dem Hauptbildschirm!",
     "gameYourRankSoon": "Dein Endrang kommt gleich danach.",
     "gameLastQuestionDone": "Das war die letzte Frage!",
-    "gameRankingOnScreen": "Die Endrangliste wird auf dem Hauptbildschirm enthüllt."
+    "gameRankingOnScreen": "Die Endrangliste wird auf dem Hauptbildschirm enthüllt.",
+    "gameQuestionRankingTitle": "Beste Antworten {$START_TAG_SPAN}Frage {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameNobodyFound": "Niemand hat die richtige Antwort gefunden!",
+    "gameOverallRankingAfter": "Gesamtrangliste {$START_TAG_SPAN}nach Frage {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameHostShowQuestionRanking": "Rangliste der Frage",
+    "gameHostShowOverallRanking": "Gesamtrangliste"
   }
 }

@@ -479,8 +479,9 @@
     border-radius: 14px;
     background: #131628;
     border: 1px solid #22263f;
+    // Short: rows move while the scores count up, every time one passes another.
     transition:
-      top 0.9s cubic-bezier(0.2, 0.8, 0.2, 1),
+      top 0.35s ease-out,
       background-color 0.4s;
 
     &.top3 {
@@ -512,6 +513,53 @@
     &.shown { opacity: 1; transform: none; }
   }
   .score { width: 110px; text-align: right; font-size: 26px; font-variant-numeric: tabular-nums; }
+}
+
+// ---- question ranking ----
+
+@keyframes g-row-in {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+.qranking {
+  list-style: none;
+  margin: 22px auto 0;
+  padding: 0;
+  width: 900px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  li {
+    height: 42px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 0 18px;
+    border-radius: 14px;
+    background: #131628;
+    border: 1px solid #22263f;
+    opacity: 0;
+    animation: g-row-in 0.35s ease-out forwards;
+
+    &.top3 {
+      background: #1a1e38;
+      border-color: #343a66;
+      .rank { color: var(--g-gold); }
+    }
+  }
+
+  .rank { width: 34px; font-size: 22px; color: var(--g-muted); }
+  .name { flex: 1; font-size: 21px; font-weight: 600; }
+  .time { width: 90px; text-align: right; font-size: 17px; color: var(--g-muted); font-variant-numeric: tabular-nums; }
+  .pts { width: 100px; text-align: right; font-size: 24px; color: var(--g-good); }
+}
+
+.nobody {
+  margin: auto;
+  font-size: 34px;
+  color: var(--g-text-2);
 }
 
 // ---- podium ----

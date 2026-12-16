@@ -3,6 +3,8 @@ import { GameQuestion, MediaType, Phase, Player } from './game.types';
 
 /** How many lines the animated scoreboard shows between questions. */
 export const SCOREBOARD_SIZE = 10;
+/** And the question ranking. */
+export const QUESTION_RANKING_SIZE = 10;
 
 export interface MediaView {
   type: MediaType;
@@ -33,6 +35,16 @@ export interface HostView {
     answeredCount: number;
   } | null;
   distribution: { choiceId: number; count: number }[] | null;
+  /** Who found the right answer of the question just closed, best first. */
+  questionRanking:
+    | {
+        id: string;
+        pseudo: string;
+        points: number;
+        rank: number;
+        timeMs: number;
+      }[]
+    | null;
   scoreboard:
     | {
         id: string;
@@ -144,6 +156,19 @@ export function hostView(game: Game, now: number): HostView {
           }
         : null,
     distribution: revealed ? game.distribution() : null,
+    questionRanking:
+      game.phase === 'questionRanking'
+        ? game
+            .questionRanking()
+            .slice(0, QUESTION_RANKING_SIZE)
+            .map((r, i) => ({
+              id: r.player.id,
+              pseudo: r.player.pseudo,
+              points: r.points,
+              rank: i + 1,
+              timeMs: r.timeMs,
+            }))
+        : null,
     scoreboard:
       game.phase === 'scoreboard'
         ? ranking.slice(0, SCOREBOARD_SIZE).map((p) => ({
@@ -177,7 +202,9 @@ export function playerView(game: Game, player: Player): PlayerView {
   const showQuestion =
     !!question && (game.phase === 'listening' || game.phase === 'question');
   const answer = game.answerOf(player.id);
-  const showResult = game.phase === 'reveal' || game.phase === 'scoreboard';
+  const showResult = ['reveal', 'questionRanking', 'scoreboard'].includes(
+    game.phase,
+  );
 
   return {
     role: 'player',

@@ -5,6 +5,7 @@ export type Phase =
   | 'listening'
   | 'question'
   | 'reveal'
+  | 'questionRanking'
   | 'scoreboard'
   | 'podium'
   | 'save'
@@ -39,6 +40,9 @@ export interface HostView {
     answeredCount: number;
   } | null;
   distribution: { choiceId: number; count: number }[] | null;
+  questionRanking:
+    | { id: string; pseudo: string; points: number; rank: number; timeMs: number }[]
+    | null;
   scoreboard:
     | {
         id: string;

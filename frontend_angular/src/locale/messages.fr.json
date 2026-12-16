@@ -124,7 +124,6 @@
     "gameKick": "Expulser {$INTERPOLATION}",
     "gameKickHint": "Survole un joueur pour l’expulser.",
     "gameRightAnswer": "Bonne réponse",
-    "gameRankingAfter": "Classement {$START_TAG_SPAN}après la question {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
     "gameSaveTitle": "Enregistrer les scores ?",
     "gameSaveSub": "{$INTERPOLATION} · {$INTERPOLATION_1} joueurs",
     "gameDontSave": "Ne pas enregistrer",
@@ -141,7 +140,6 @@
     "gameHostShowChoices": "Afficher les choix",
     "gameHostCloseQuestion": "Clore la question",
     "gameHostShowPodium": "Voir le podium",
-    "gameHostShowRanking": "Voir le classement",
     "gameHostNextQuestion": "Question suivante",
     "gameHostSaveScores": "Enregistrer les scores",
     "gameErrNoPlayers": "Personne n’a encore rejoint la partie.",
@@ -201,6 +199,11 @@
     "gamePodiumOnScreen": "Le podium est sur l’écran principal !",
     "gameYourRankSoon": "Ton classement final arrive juste après.",
     "gameLastQuestionDone": "C’était la dernière question !",
-    "gameRankingOnScreen": "Le classement final est dévoilé sur l’écran principal."
+    "gameRankingOnScreen": "Le classement final est dévoilé sur l’écran principal.",
+    "gameQuestionRankingTitle": "Meilleures réponses {$START_TAG_SPAN}question {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameNobodyFound": "Personne n’a trouvé la bonne réponse !",
+    "gameOverallRankingAfter": "Classement général {$START_TAG_SPAN}après la question {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameHostShowQuestionRanking": "Classement de la question",
+    "gameHostShowOverallRanking": "Classement général"
   }
 }

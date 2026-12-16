@@ -112,6 +112,25 @@ export class Game {
     return this.answers.at(index)?.get(playerId);
   }
 
+  /**
+   * Players who found the right answer of a question, best first
+   * (most points, then fastest).
+   */
+  questionRanking(
+    index = this.index,
+  ): { player: Player; points: number; timeMs: number }[] {
+    const answers = this.answers.at(index);
+    if (!answers) return [];
+    return [...answers.entries()]
+      .filter(([id, a]) => a.correct && this.players.has(id))
+      .map(([id, a]) => ({
+        player: this.players.get(id) as Player,
+        points: a.points,
+        timeMs: a.at - this.openedAt,
+      }))
+      .sort((a, b) => b.points - a.points || a.timeMs - b.timeMs);
+  }
+
   answeredCount(index = this.index): number {
     const answers = this.answers.at(index);
     if (!answers) return 0;
@@ -255,7 +274,11 @@ export class Game {
         this.closeQuestion();
         break;
       case 'reveal':
-        this.phase = this.isLastQuestion ? 'podium' : 'scoreboard';
+        // After the last question the podium comes straight away.
+        this.phase = this.isLastQuestion ? 'podium' : 'questionRanking';
+        break;
+      case 'questionRanking':
+        this.phase = 'scoreboard';
         break;
       case 'scoreboard':
         this.startQuestion(this.index + 1, now);

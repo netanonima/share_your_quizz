@@ -124,7 +124,6 @@
     "gameKick": "Expulsar a {$INTERPOLATION}",
     "gameKickHint": "Pasa sobre un jugador para expulsarlo.",
     "gameRightAnswer": "Respuesta correcta",
-    "gameRankingAfter": "Clasificación {$START_TAG_SPAN}tras la pregunta {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
     "gameSaveTitle": "¿Guardar las puntuaciones?",
     "gameSaveSub": "{$INTERPOLATION} · {$INTERPOLATION_1} jugadores",
     "gameDontSave": "No guardar",
@@ -141,7 +140,6 @@
     "gameHostShowChoices": "Mostrar las respuestas",
     "gameHostCloseQuestion": "Cerrar la pregunta",
     "gameHostShowPodium": "Ver el podio",
-    "gameHostShowRanking": "Ver la clasificación",
     "gameHostNextQuestion": "Siguiente pregunta",
     "gameHostSaveScores": "Guardar las puntuaciones",
     "gameErrNoPlayers": "Todavía no se ha unido nadie.",
@@ -201,6 +199,11 @@
     "gamePodiumOnScreen": "¡El podio está en la pantalla principal!",
     "gameYourRankSoon": "Tu puesto final llega justo después.",
     "gameLastQuestionDone": "¡Era la última pregunta!",
-    "gameRankingOnScreen": "La clasificación final se revela en la pantalla principal."
+    "gameRankingOnScreen": "La clasificación final se revela en la pantalla principal.",
+    "gameQuestionRankingTitle": "Mejores respuestas {$START_TAG_SPAN}pregunta {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameNobodyFound": "¡Nadie ha encontrado la respuesta correcta!",
+    "gameOverallRankingAfter": "Clasificación general {$START_TAG_SPAN}tras la pregunta {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameHostShowQuestionRanking": "Clasificación de la pregunta",
+    "gameHostShowOverallRanking": "Clasificación general"
   }
 }

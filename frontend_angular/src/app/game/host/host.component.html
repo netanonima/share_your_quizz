@@ -103,8 +103,27 @@
             }
           }
 
+          @case ('questionRanking') {
+            <h1 class="g-display h1" i18n="@@gameQuestionRankingTitle">Best answers <span class="sub">question {{ s.questionIndex + 1 }} / {{ s.questionCount }}</span></h1>
+            @if (s.questionRanking?.length) {
+              <ol class="qranking">
+                @for (r of s.questionRanking; track r.id; let i = $index) {
+                  <li [class.top3]="r.rank <= 3" [style.animation-delay]="i * 90 + 'ms'">
+                    <span class="g-display rank">{{ r.rank }}</span>
+                    <span class="avatar sm" [class]="avatar(r.pseudo)">{{ initial(r.pseudo) }}</span>
+                    <span class="name">{{ r.pseudo }}</span>
+                    <span class="time">{{ seconds(r.timeMs) }} s</span>
+                    <span class="g-display pts">+{{ r.points }}</span>
+                  </li>
+                }
+              </ol>
+            } @else {
+              <p class="g-display nobody" i18n="@@gameNobodyFound">Nobody found the right answer!</p>
+            }
+          }
+
           @case ('scoreboard') {
-            <h1 class="g-display h1" i18n="@@gameRankingAfter">Ranking <span class="sub">after question {{ s.questionIndex + 1 }} / {{ s.questionCount }}</span></h1>
+            <h1 class="g-display h1" i18n="@@gameOverallRankingAfter">Overall ranking <span class="sub">after question {{ s.questionIndex + 1 }} / {{ s.questionCount }}</span></h1>
             <ol class="board" [style.height.px]="boardRows().length * rowHeight">
               @for (r of boardRows(); track r.id) {
                 <li [class.top3]="r.shownRank <= 3" [style.top.px]="r.top">

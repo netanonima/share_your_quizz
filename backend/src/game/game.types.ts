@@ -3,6 +3,7 @@ export type Phase =
   | 'listening'
   | 'question'
   | 'reveal'
+  | 'questionRanking'
   | 'scoreboard'
   | 'podium'
   | 'save'

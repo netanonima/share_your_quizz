@@ -106,7 +106,12 @@ describe('a game', () => {
       { choiceId: 12, count: 1 },
     ]);
 
-    game.advance(T0 + 6000); // -> scoreboard
+    game.advance(T0 + 6000); // -> question ranking
+    expect(game.phase).toBe('questionRanking');
+    expect(
+      hostView(game, T0).questionRanking?.map((r) => [r.pseudo, r.points]),
+    ).toEqual([['Léa', 1000]]);
+    game.advance(T0 + 7000); // -> general ranking
     expect(game.phase).toBe('scoreboard');
     game.advance(T0 + 10_000); // -> question 2
     game.answer(tom.id, 1, 21, T0 + 10_000 + 11_000); // right, 11 s later
@@ -115,7 +120,8 @@ describe('a game', () => {
     expect(tom.prevRank).toBe(2);
     expect(lea.rank).toBe(1);
 
-    game.advance(T0 + 31_000); // last question -> podium
+    game.advance(T0 + 31_000); // last question -> podium, no rankings
+    expect(game.phase).toBe('podium');
     expect(game.phase).toBe('podium');
     game.advance(T0 + 32_000); // -> save
     expect(errorCode(() => game.advance(T0 + 33_000))).toBe('SAVE_REQUIRED');

@@ -27,7 +27,7 @@ import {
 
 /** Height of a scoreboard line, gap included. */
 const ROW_H = 48;
-const COUNT_MS = 1400;
+const COUNT_MS = 1800;
 const PODIUM_STEP_MS = 1400;
 const STAGE_W = 1280;
 const STAGE_H = 720;
@@ -103,18 +103,33 @@ export class HostComponent implements OnInit, OnDestroy {
     const rows = s?.scoreboard ?? [];
     const stage = this.boardStage();
     const t = this.boardT();
-    // Old order: by previous rank; newcomers to the top 10 come from below.
-    const before = [...rows].sort(
-      (a, b) => a.prevRank - b.prevRank || a.rank - b.rank,
+    // Scores as shown right now: they count up from the old to the new one.
+    const shown = rows.map((r) => ({
+      row: r,
+      score: Math.round(r.prevScore + r.gain * (stage === 'before' ? 0 : t)),
+    }));
+    // Order by the score on screen, so a player overtakes another the moment
+    // their counting score passes it. Before counting: the old order.
+    const ordered = [...shown].sort((a, b) =>
+      stage === 'before'
+        ? a.row.prevRank - b.row.prevRank || a.row.rank - b.row.rank
+        : b.score - a.score || a.row.rank - b.row.rank,
     );
-    return rows.map((r, i) => {
-      const pos = stage === 'after' ? i : before.indexOf(r);
+    return shown.map((item) => {
+      const pos = ordered.indexOf(item);
+      // Rank as shown: ex aequo share it, like the real ranking.
+      const liveRank =
+        stage === 'before'
+          ? item.row.prevRank
+          : stage === 'after'
+            ? item.row.rank
+            : ordered.findIndex((o) => o.score === item.score) + 1;
       return {
-        ...r,
+        ...item.row,
         top: pos * ROW_H,
-        shownRank: stage === 'after' ? r.rank : r.prevRank,
-        shownScore: Math.round(r.prevScore + r.gain * (stage === 'before' ? 0 : t)),
-        showGain: stage !== 'before' && r.gain > 0,
+        shownRank: liveRank,
+        shownScore: item.score,
+        showGain: stage !== 'before' && item.row.gain > 0,
         showMove: stage === 'after' && (s?.questionIndex ?? 0) > 0,
       };
     });
@@ -157,7 +172,9 @@ export class HostComponent implements OnInit, OnDestroy {
       case 'reveal':
         return s.question && s.question.index === s.questionCount - 1
           ? $localize`:@@gameHostShowPodium:Show the podium`
-          : $localize`:@@gameHostShowRanking:Show the ranking`;
+          : $localize`:@@gameHostShowQuestionRanking:Show the question ranking`;
+      case 'questionRanking':
+        return $localize`:@@gameHostShowOverallRanking:Show the overall ranking`;
       case 'scoreboard':
         return $localize`:@@gameHostNextQuestion:Next question`;
       case 'podium':
@@ -303,6 +320,13 @@ export class HostComponent implements OnInit, OnDestroy {
 
   fmt(n: number): string {
     return n.toLocaleString(this.locale);
+  }
+
+  seconds(ms: number): string {
+    return (ms / 1000).toLocaleString(this.locale, {
+      minimumFractionDigits: 1,
+      maximumFractionDigits: 1,
+    });
   }
 
   move(row: { prevRank: number; rank: number }): number {

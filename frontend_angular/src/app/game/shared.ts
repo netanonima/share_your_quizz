@@ -43,7 +43,7 @@ export function choiceClass(index: number): string {
 }
 
 /**
- * The host's single button. Hidden for 1.5 s after each click, so that a
+ * The host's single button. Hidden for 0.75 s after each click, so that a
  * double click never skips a step.
  */
 @Component({
@@ -85,7 +85,7 @@ export class ContinueButtonComponent implements OnDestroy {
     if (this.hidden()) return;
     this.hidden.set(true);
     this.pressed.emit();
-    this.timer = setTimeout(() => this.hidden.set(false), 1500);
+    this.timer = setTimeout(() => this.hidden.set(false), 750);
   }
 
   ngOnDestroy(): void {

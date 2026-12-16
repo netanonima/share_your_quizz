@@ -124,7 +124,6 @@
     "gameKick": "Remove {$INTERPOLATION}",
     "gameKickHint": "Hover a player to remove them.",
     "gameRightAnswer": "Right answer",
-    "gameRankingAfter": "Ranking {$START_TAG_SPAN}after question {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
     "gameSaveTitle": "Save the scores?",
     "gameSaveSub": "{$INTERPOLATION} · {$INTERPOLATION_1} players",
     "gameDontSave": "Don't save",
@@ -141,7 +140,6 @@
     "gameHostShowChoices": "Show the choices",
     "gameHostCloseQuestion": "Close the question",
     "gameHostShowPodium": "Show the podium",
-    "gameHostShowRanking": "Show the ranking",
     "gameHostNextQuestion": "Next question",
     "gameHostSaveScores": "Save the scores",
     "gameErrNoPlayers": "Nobody has joined yet.",
@@ -201,6 +199,11 @@
     "gamePodiumOnScreen": "The podium is on the main screen!",
     "gameYourRankSoon": "Your final rank comes right after.",
     "gameLastQuestionDone": "That was the last question!",
-    "gameRankingOnScreen": "The final ranking is revealed on the main screen."
+    "gameRankingOnScreen": "The final ranking is revealed on the main screen.",
+    "gameQuestionRankingTitle": "Best answers {$START_TAG_SPAN}question {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameNobodyFound": "Nobody found the right answer!",
+    "gameOverallRankingAfter": "Overall ranking {$START_TAG_SPAN}after question {$INTERPOLATION} / {$INTERPOLATION_1}{$CLOSE_TAG_SPAN}",
+    "gameHostShowQuestionRanking": "Show the question ranking",
+    "gameHostShowOverallRanking": "Show the overall ranking"
   }
 }
