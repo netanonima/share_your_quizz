@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {animate, state, style, transition, trigger} from "@angular/animations";
 import {FormControl, FormGroup, Validators} from "@angular/forms";
 import {ApiService} from "../../services/api/api.service";
@@ -21,6 +21,7 @@ import {ResetPasswordRetrieveResponse} from "./reset-password-retrieve-response"
             transition(':leave', animate(600, style({ opacity: 0 })))
         ])
     ],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ResetPasswordRetrieveComponent {

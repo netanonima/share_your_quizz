@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ApiService} from "../../services/api/api.service";
 import {ActivatedRoute, Router} from "@angular/router";
 import {MatDialog} from "@angular/material/dialog";
@@ -15,6 +15,7 @@ import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmati
     selector: 'app-choices',
     templateUrl: './choices.component.html',
     styleUrls: ['./choices.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ChoicesComponent implements OnInit {

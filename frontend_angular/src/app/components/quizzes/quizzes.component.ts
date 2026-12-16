@@ -1,4 +1,4 @@
-import {Component, OnInit} from '@angular/core';
+import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
 import {ApiService} from "../../services/api/api.service";
 import {Sort} from "@angular/material/sort";
 import moment from 'moment';
@@ -18,6 +18,7 @@ import {ManageQuizzParamsComponent} from "../../modal-dialogs/manage-quizz-param
     selector: 'app-quizzes',
     templateUrl: './quizzes.component.html',
     styleUrls: ['./quizzes.component.scss'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class QuizzesComponent implements OnInit{

@@ -1,7 +1,7 @@
 import { NgModule } from '@angular/core';
 import { BrowserModule } from '@angular/platform-browser';
 import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
-import { provideHttpClient, withInterceptorsFromDi } from '@angular/common/http';
+import { provideHttpClient, withInterceptorsFromDi, withXhr } from '@angular/common/http';
 import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 import { NavbarComponent } from './components/navbar/navbar.component';
@@ -79,5 +79,5 @@ import {MatCheckboxModule} from "@angular/material/checkbox";
         QRCodeComponent,
         MatTooltipModule,
         MatMenuModule,
-        MatCheckboxModule], providers: [provideHttpClient(withInterceptorsFromDi())] })
+        MatCheckboxModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())] })
 export class AppModule { }
