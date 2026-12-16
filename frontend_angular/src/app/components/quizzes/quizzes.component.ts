@@ -15,9 +15,10 @@ import {ManageQuizzParamsComponent} from "../../modal-dialogs/manage-quizz-param
 // import 'moment/locale/en-US';
 
 @Component({
-  selector: 'app-quizzes',
-  templateUrl: './quizzes.component.html',
-  styleUrls: ['./quizzes.component.scss'],
+    selector: 'app-quizzes',
+    templateUrl: './quizzes.component.html',
+    styleUrls: ['./quizzes.component.scss'],
+    standalone: false
 })
 export class QuizzesComponent implements OnInit{
   public data: Quizz[] = [];

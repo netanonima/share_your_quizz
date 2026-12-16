@@ -12,9 +12,10 @@ import {RenameElementComponent} from "../../modal-dialogs/rename-element/rename-
 import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmation/delete-confirmation.component";
 
 @Component({
-  selector: 'app-choices',
-  templateUrl: './choices.component.html',
-  styleUrls: ['./choices.component.scss']
+    selector: 'app-choices',
+    templateUrl: './choices.component.html',
+    styleUrls: ['./choices.component.scss'],
+    standalone: false
 })
 export class ChoicesComponent implements OnInit {
 

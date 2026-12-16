@@ -8,20 +8,20 @@ import {MatSnackBar} from "@angular/material/snack-bar";
 import {Router} from "@angular/router";
 
 @Component({
-  selector: 'app-register',
-  templateUrl: './register.component.html',
-  styleUrls: ['./register.component.scss'],
-  animations: [
-    trigger('fadeInOut', [
-      state('in', style({opacity: 1})),
-      transition(':enter', [
-        style({opacity: 0}),
-        animate(600 )
-      ]),
-      transition(':leave',
-        animate(600, style({opacity: 0})))
-    ])
-  ]
+    selector: 'app-register',
+    templateUrl: './register.component.html',
+    styleUrls: ['./register.component.scss'],
+    animations: [
+        trigger('fadeInOut', [
+            state('in', style({ opacity: 1 })),
+            transition(':enter', [
+                style({ opacity: 0 }),
+                animate(600)
+            ]),
+            transition(':leave', animate(600, style({ opacity: 0 })))
+        ])
+    ],
+    standalone: false
 })
 export class RegisterComponent {
   registerForm: FormGroup = new FormGroup({

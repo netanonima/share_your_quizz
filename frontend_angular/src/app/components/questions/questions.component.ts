@@ -12,9 +12,10 @@ import {DeleteConfirmationComponent} from "../../modal-dialogs/delete-confirmati
 import {ManageMediaComponent} from "../../modal-dialogs/manage-media/manage-media.component";
 
 @Component({
-  selector: 'app-questions',
-  templateUrl: './questions.component.html',
-  styleUrls: ['./questions.component.scss']
+    selector: 'app-questions',
+    templateUrl: './questions.component.html',
+    styleUrls: ['./questions.component.scss'],
+    standalone: false
 })
 export class QuestionsComponent implements OnInit{
   constructor(

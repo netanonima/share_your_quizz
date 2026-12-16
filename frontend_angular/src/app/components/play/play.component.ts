@@ -20,18 +20,19 @@ function noWhitespaceValidator(): ValidatorFn {
 }
 
 @Component({
-  selector: 'app-play',
-  templateUrl: './play.component.html',
-  styleUrls: ['./play.component.scss'],
-  animations: [
-    trigger('fadeInOut', [
-      state('in', style({opacity: 1})),
-      transition(':enter', [
-        style({opacity: 0}),
-        animate(600)
-      ])
-    ])
-  ]
+    selector: 'app-play',
+    templateUrl: './play.component.html',
+    styleUrls: ['./play.component.scss'],
+    animations: [
+        trigger('fadeInOut', [
+            state('in', style({ opacity: 1 })),
+            transition(':enter', [
+                style({ opacity: 0 }),
+                animate(600)
+            ])
+        ])
+    ],
+    standalone: false
 })
 
 export class PlayComponent implements OnInit, OnDestroy {

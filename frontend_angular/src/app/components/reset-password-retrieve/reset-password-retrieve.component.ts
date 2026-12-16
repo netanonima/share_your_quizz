@@ -8,20 +8,20 @@ import { HttpErrorResponse } from "@angular/common/http";
 import {ResetPasswordRetrieveResponse} from "./reset-password-retrieve-response";
 
 @Component({
-  selector: 'app-reset-password-retrieve',
-  templateUrl: './reset-password-retrieve.component.html',
-  styleUrls: ['./reset-password-retrieve.component.scss'],
-  animations: [
-    trigger('fadeInOut', [
-      state('in', style({opacity: 1})),
-      transition(':enter', [
-        style({opacity: 0}),
-        animate(600 )
-      ]),
-      transition(':leave',
-        animate(600, style({opacity: 0})))
-    ])
-  ]
+    selector: 'app-reset-password-retrieve',
+    templateUrl: './reset-password-retrieve.component.html',
+    styleUrls: ['./reset-password-retrieve.component.scss'],
+    animations: [
+        trigger('fadeInOut', [
+            state('in', style({ opacity: 1 })),
+            transition(':enter', [
+                style({ opacity: 0 }),
+                animate(600)
+            ]),
+            transition(':leave', animate(600, style({ opacity: 0 })))
+        ])
+    ],
+    standalone: false
 })
 export class ResetPasswordRetrieveComponent {
   resetPasswordRetrieveForm: FormGroup = new FormGroup({
