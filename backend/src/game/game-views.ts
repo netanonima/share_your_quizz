@@ -18,6 +18,8 @@ export interface HostView {
   locale: string;
   joinPath: string;
   questionCount: number;
+  /** Current question, -1 before the first one. */
+  questionIndex: number;
   players: { id: string; pseudo: string; connected: boolean }[];
   question: {
     index: number;
@@ -54,6 +56,7 @@ export interface PlayerView {
   pseudo: string;
   title: string;
   questionCount: number;
+  questionIndex: number;
   hostConnected: boolean;
   question: {
     index: number;
@@ -109,6 +112,7 @@ export function hostView(game: Game, now: number): HostView {
     locale: game.locale,
     joinPath: `/${game.locale}/join/${game.code}`,
     questionCount: game.questions.length,
+    questionIndex: game.index,
     players: game.listPlayers().map((p) => ({
       id: p.id,
       pseudo: p.pseudo,
@@ -177,6 +181,7 @@ export function playerView(game: Game, player: Player): PlayerView {
     pseudo: player.pseudo,
     title: game.title,
     questionCount: game.questions.length,
+    questionIndex: game.index,
     hostConnected: game.hostConnected,
     question:
       showQuestion && question
