@@ -4,11 +4,14 @@ import {
   PrimaryGeneratedColumn,
   OneToMany,
   CreateDateColumn,
+  Index,
 } from 'typeorm';
 import { Quizz } from '../../quizzs/entities/quizz.entity';
 import { Exclude } from 'class-transformer';
 
 @Entity()
+@Index('UQ_user_username', ['username'], { unique: true })
+@Index('UQ_user_email', ['email'], { unique: true })
 export class User {
   @PrimaryGeneratedColumn()
   id: number;

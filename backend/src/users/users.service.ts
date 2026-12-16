@@ -1,5 +1,6 @@
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -17,6 +18,8 @@ import { ConfigService } from '@nestjs/config';
 import { ConfirmAccountDto } from 'users/dto/confirm-account.dto';
 import { randomBytes } from 'crypto';
 
+const SUPPORTED_LANGUAGES = ['en', 'fr', 'de', 'it', 'es'];
+
 @Injectable()
 export class UsersService {
   config = new ConfigService();
@@ -26,12 +29,24 @@ export class UsersService {
   ) {}
 
   async create(createUserDto: CreateUserDto) {
+    const existing = await this.userRepository.findOne({
+      where: [
+        { username: createUserDto.username },
+        { email: createUserDto.email },
+      ],
+    });
+    if (existing) {
+      throw new ConflictException('Username or e-mail already in use.');
+    }
+
     const user = new User();
 
     user.username = createUserDto.username;
     user.password = await this.hashPassword(createUserDto.password);
     user.email = createUserDto.email;
-    user.language = createUserDto.language;
+    user.language = SUPPORTED_LANGUAGES.includes(createUserDto.language)
+      ? createUserDto.language
+      : 'en';
     user.confirmation_token = this.generateToken();
     user.confirm_before = moment()
       .add(this.config.get('HOURS_FOR_ACCOUNT_CONFIRMATION'), 'hours')
