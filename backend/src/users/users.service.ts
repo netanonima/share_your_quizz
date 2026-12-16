@@ -5,7 +5,6 @@ import {
   UnauthorizedException,
 } from '@nestjs/common';
 import { CreateUserDto } from './dto/create-user.dto';
-import { UpdateUserDto } from './dto/update-user.dto';
 import { ForgotPasswordDto } from './dto/forgot-password';
 import * as argon2 from 'argon2';
 import { InjectRepository } from '@nestjs/typeorm';
@@ -201,10 +200,6 @@ export class UsersService {
     }
   }
 
-  async findAll() {
-    return this.userRepository.find();
-  }
-
   async findOne(id: number) {
     const user = await this.userRepository.findOne({ where: { id } });
     if (!user) {
@@ -221,27 +216,5 @@ export class UsersService {
     }
 
     return user;
-  }
-
-  async update(id: number, updateUserDto: UpdateUserDto) {
-    const user = await this.userRepository.findOne({ where: { id } });
-
-    if (!user) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-
-    Object.assign(user, updateUserDto);
-
-    return this.userRepository.save(user);
-  }
-
-  async remove(id: number) {
-    const user = await this.userRepository.findOne({ where: { id } });
-
-    if (!user) {
-      throw new NotFoundException(`User with ID ${id} not found`);
-    }
-
-    await this.userRepository.remove(user);
   }
 }
