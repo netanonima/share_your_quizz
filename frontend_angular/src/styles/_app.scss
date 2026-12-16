@@ -1,4 +1,6 @@
 // Look of the pages outside the game: shared tokens and building blocks.
+// These styles are global: every class carries the ui- prefix so it can never
+// match a class of the game screens (.chip, .empty, .link… exist there too).
 
 :root {
   --c-bg: #f4f3ee;
@@ -24,10 +26,10 @@
 }
 
 // The four colours of the logo, also used to number the questions.
-.c0 { --tile: var(--c-red); --tile-ink: #fff; }
-.c1 { --tile: var(--c-blue); --tile-ink: #fff; }
-.c2 { --tile: var(--c-yellow); --tile-ink: #2a1e00; }
-.c3 { --tile: var(--c-green); --tile-ink: #04261a; }
+.ui-c0 { --tile: var(--c-red); --tile-ink: #fff; }
+.ui-c1 { --tile: var(--c-blue); --tile-ink: #fff; }
+.ui-c2 { --tile: var(--c-yellow); --tile-ink: #2a1e00; }
+.ui-c3 { --tile: var(--c-green); --tile-ink: #04261a; }
 
 .logo-mark {
   display: inline-grid;
@@ -46,14 +48,14 @@
   }
 }
 
-.display {
+.ui-display {
   font-family: var(--font-display);
   font-weight: 700;
   letter-spacing: -0.02em;
 }
 
 // Page layout
-.page {
+.ui-page {
   max-width: var(--page-w);
   margin: 0 auto;
   padding: 32px 24px 56px;
@@ -64,7 +66,7 @@
   }
 }
 
-.page-head {
+.ui-page-head {
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -92,7 +94,7 @@
   }
 }
 
-.back-link {
+.ui-back {
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -106,13 +108,13 @@
   &:hover { color: var(--c-ink); }
 }
 
-.card {
+.ui-card {
   background: var(--c-surface);
   border: 1px solid var(--c-line);
   border-radius: 14px;
 }
 
-.empty {
+.ui-empty {
   padding: 48px 24px;
   text-align: center;
   color: var(--c-ink-2);
@@ -127,7 +129,7 @@
   p { margin: 0 0 20px; }
 }
 
-.chip {
+.ui-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -146,7 +148,7 @@
 }
 
 // Login, registration and the other account pages
-.auth {
+.ui-auth {
   display: flex;
   justify-content: center;
   padding: 48px 16px 64px;
@@ -156,7 +158,7 @@
   }
 }
 
-.auth-card {
+.ui-auth-card {
   width: 100%;
   max-width: 400px;
   padding: 32px;
@@ -196,7 +198,7 @@
     font-size: 14px;
     text-align: center;
 
-    .link { margin-left: 6px; }
+    .ui-link { margin-left: 6px; }
   }
 
   .row-end {
@@ -211,7 +213,7 @@
   }
 }
 
-.link {
+.ui-link {
   color: var(--c-ink);
   font-weight: 600;
   text-decoration: underline;

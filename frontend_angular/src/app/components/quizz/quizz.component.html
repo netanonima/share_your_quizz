@@ -1,11 +1,11 @@
-<div class="page">
-  <a class="back-link" routerLink="/quizzes">
+<div class="ui-page">
+  <a class="ui-back" routerLink="/quizzes">
     <mat-icon>arrow_back</mat-icon>
     <span i18n="@@navMyQuizzes">My quizzes</span>
   </a>
 
   @if (notFound) {
-    <div class="card empty">
+    <div class="ui-card ui-empty">
       <h2 i18n="@@quizzNotFound">This quiz doesn't exist</h2>
       <p i18n="@@quizzNotFoundText">It may have been deleted.</p>
       <a matButton="filled" routerLink="/quizzes" i18n="@@backToQuizzes">Back to my quizzes</a>
@@ -21,13 +21,13 @@
         <p class="sub">
           <span i18n="@@quizzQuestionCount">{questions.length, plural, =0 {No questions} =1 {1 question} other {{{questions.length}} questions}}</span>
           @if (q.param_shuffle_questions) {
-            <span class="chip"><mat-icon>shuffle</mat-icon><span i18n="@@quizzShuffledQuestions">Questions shuffled</span></span>
+            <span class="ui-chip"><mat-icon>shuffle</mat-icon><span i18n="@@quizzShuffledQuestions">Questions shuffled</span></span>
           }
           @if (q.param_shuffle_choices) {
-            <span class="chip"><mat-icon>shuffle</mat-icon><span i18n="@@quizzShuffledChoices">Choices shuffled</span></span>
+            <span class="ui-chip"><mat-icon>shuffle</mat-icon><span i18n="@@quizzShuffledChoices">Choices shuffled</span></span>
           }
           @if (unfinished() > 0) {
-            <span class="chip warn"><mat-icon>error_outline</mat-icon><span i18n="@@quizzUnfinished">{unfinished(), plural, =1 {1 question to finish} other {{{unfinished()}} questions to finish}}</span></span>
+            <span class="ui-chip warn"><mat-icon>error_outline</mat-icon><span i18n="@@quizzUnfinished">{unfinished(), plural, =1 {1 question to finish} other {{{unfinished()}} questions to finish}}</span></span>
           }
         </p>
       </div>
@@ -63,9 +63,9 @@
 
     <ol class="qlist">
       @for (question of questions; track question.id; let i = $index) {
-        <li class="qcard card">
+        <li class="qcard ui-card">
           <div class="qhead">
-            <span class="qnum c{{ i % 4 }}">{{ i + 1 }}</span>
+            <span class="qnum ui-c{{ i % 4 }}">{{ i + 1 }}</span>
             @if (editing === 'q' + question.id) {
               <input class="edit qtext-edit" [(ngModel)]="draft" maxlength="80" autocomplete="off" appAutofocus
                      (keydown.enter)="saveEdit()" (keydown.escape)="cancelEdit()" (blur)="saveEdit()"
@@ -87,7 +87,7 @@
           @if (question.media || question.choices.length < 2 || !hasCorrect(question)) {
             <div class="qmeta">
               @if (question.media; as m) {
-                <button type="button" class="chip media" (click)="manageMedia(question)">
+                <button type="button" class="ui-chip media" (click)="manageMedia(question)">
                   <mat-icon>{{ mediaIcon(m.type, m.extension) }}</mat-icon>
                   <span class="fname">{{ m.filename }}.{{ m.extension }}</span>
                   @if (question.listen_first && m.type !== 'image') {
@@ -99,9 +99,9 @@
                 </button>
               }
               @if (question.choices.length < 2) {
-                <span class="chip warn" i18n="@@questionNeedsChoices">At least 2 choices needed</span>
+                <span class="ui-chip warn" i18n="@@questionNeedsChoices">At least 2 choices needed</span>
               } @else if (!hasCorrect(question)) {
-                <span class="chip warn" i18n="@@questionNeedsCorrect">No right answer yet</span>
+                <span class="ui-chip warn" i18n="@@questionNeedsCorrect">No right answer yet</span>
               }
             </div>
           }
@@ -137,7 +137,7 @@
       }
     </ol>
 
-    <form class="add-q card" (ngSubmit)="addQuestion()">
+    <form class="add-q ui-card" (ngSubmit)="addQuestion()">
       <span class="qnum ghost">{{ questions.length + 1 }}</span>
       <input name="newQuestion" [(ngModel)]="newQuestion" maxlength="80" autocomplete="off"
              i18n-placeholder="@@questionAddPlaceholder" placeholder="Write a new question…"

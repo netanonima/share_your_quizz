@@ -1,5 +1,5 @@
-<div class="page">
-  <div class="page-head">
+<div class="ui-page">
+  <div class="ui-page-head">
     <div>
       <h1 i18n="@@quizzesTitle">My quizzes</h1>
       @if (quizzes().length) {
@@ -15,7 +15,7 @@
   </div>
 
   @if (loaded() && !quizzes().length) {
-    <div class="card empty">
+    <div class="ui-card ui-empty">
       <span class="logo-mark big" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
       <h2 i18n="@@quizzesEmptyTitle">No quiz yet</h2>
       <p i18n="@@quizzesEmptyText">Write your questions and their choices, then launch the game on a big screen. Players answer with their phone.</p>
@@ -28,9 +28,9 @@
 
   <div class="grid">
     @for (q of quizzes(); track q.id; let i = $index) {
-      <article class="qz card">
+      <article class="qz ui-card">
         <a class="qz-main" [routerLink]="['/quizzes', q.id]">
-          <span class="qz-tile c{{ i % 4 }}" aria-hidden="true">{{ initial(q.quizz) }}</span>
+          <span class="qz-tile ui-c{{ i % 4 }}" aria-hidden="true">{{ initial(q.quizz) }}</span>
           <span class="qz-text">
             <h2 class="qz-name">{{ q.quizz }}</h2>
             <span class="qz-meta">
