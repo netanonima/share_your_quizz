@@ -1,4 +1,5 @@
 <div style="height: 100vh;">
+  @if (!inGame) {
   <mat-toolbar color="primary">
     <div class="mobile-only">
       <button mat-icon-button (click)="sidenav.toggle()">
@@ -51,6 +52,7 @@
       </button>
     </div>
   </mat-toolbar>
+  }
   <mat-sidenav-container class="example-container fill">
 
     <mat-sidenav color="primary" #sidenav class="mobile-only" mode="over" opened="false">

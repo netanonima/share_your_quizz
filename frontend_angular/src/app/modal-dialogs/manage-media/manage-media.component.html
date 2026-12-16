@@ -1,5 +1,17 @@
 <h2 mat-dialog-title i18n>Media management</h2>
 <mat-dialog-content class="mat-typography">
+  @if (data && mediaKind) {
+    <div class="options">
+      <h3 i18n="@@mediaOptionsTitle">Options during the game</h3>
+      @if (mediaKind === 'sound') {
+        <mat-checkbox [(ngModel)]="listenFirst" i18n="@@mediaListenFirst">Play the media before showing the choices</mat-checkbox>
+        <p class="hint" i18n="@@mediaListenFirstHint">The players listen first; the choices appear when you click “Show the choices”.</p>
+      } @else {
+        <mat-checkbox [(ngModel)]="progressiveImage" i18n="@@mediaProgressive">Progressive image</mat-checkbox>
+        <p class="hint" i18n="@@mediaProgressiveHint">The image starts blurred and gets sharp in 20 seconds.</p>
+      }
+    </div>
+  }
   @if (data) {
     <div>
       <h3 i18n>Media deleting</h3>
@@ -40,6 +52,9 @@
     <button mat-button [mat-dialog-close]="true" color="primary" (click)="submitValue()" [disabled]="manageMediaForm.invalid" cdkFocusInitial i18n>Send file</button>
   }
   @if (data) {
-    <button mat-button [mat-dialog-close]="true" color="warn" (click)="submitErasing()" cdkFocusInitial i18n>Delete file</button>
+    <button mat-button [mat-dialog-close]="true" color="warn" (click)="submitErasing()" i18n>Delete file</button>
+  }
+  @if (data && mediaKind) {
+    <button mat-flat-button color="primary" (click)="submitOptions()" cdkFocusInitial i18n="@@mediaSaveOptions">Save options</button>
   }
 </mat-dialog-actions>

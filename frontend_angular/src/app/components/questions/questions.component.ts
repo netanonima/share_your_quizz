@@ -157,15 +157,36 @@ export class QuestionsComponent implements OnInit{
 
   manageMedia(id: number){
     console.log('manage media action');
+    const current = this.sortedData?.find((item) => item.id === id);
     const dialogRef = this.dialog.open(ManageMediaComponent, {
-      data: this.sortedData?.find((item) => item.id === id)?.media
+      data: current?.media
+        ? { ...current.media, listen_first: !!current.listen_first, progressive_image: !!current.progressive_image }
+        : undefined
     });
     dialogRef.afterClosed().subscribe(result => {
       console.log('The dialog was closed!');
       if(result!==''){
         const modalResult = result;
         console.log('modalResult', modalResult);
-        if(modalResult && modalResult.erase){
+        if(modalResult && modalResult.options && current){
+          this.apiService.updatingQuestionOptions(id.toString(), current.question, modalResult.options).subscribe(
+            (response: any) => {
+              current.listen_first = response.listen_first;
+              current.progressive_image = response.progressive_image;
+              this.snackBar.open($localize`:@@mediaOptionsSaved:Options saved`, $localize`:@@closeSnackbar:Close`, {
+                panelClass: ['snackbar-success'],
+                duration: 3000
+              });
+            },
+            (error: HttpErrorResponse) => {
+              console.log('an error occurred', error);
+              this.snackBar.open($localize`:@@errorOccurred:An error occurred`, $localize`:@@closeSnackbar:Close`, {
+                panelClass: ['snackbar-warning'],
+                duration: 3000
+              });
+            }
+          );
+        }else if(modalResult && modalResult.erase){
           console.log('start erasing media');
           // erase media
           this.apiService.removingMedia(this.sortedData?.find((item) => item.id === id)?.media.id.toString()).subscribe(

@@ -126,6 +126,14 @@ export class ApiService {
     return this.http.put<any>(url, data, { headers });
   }
 
+  updatingQuestionOptions(id: string, question: string, options: { listen_first?: boolean; progressive_image?: boolean }): Observable<any> {
+    const url = `${this.apiUrl}/questions/${id}`;
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${localStorage.getItem('api_token')}`
+    });
+    return this.http.put<any>(url, { question, ...options }, { headers });
+  }
+
   updatingQuestionMedia(id: string, question: string, media: string, mediaName: string): Observable<any> {
     const url = `${this.apiUrl}/questions/${id}`;
     const headers = new HttpHeaders({

@@ -113,6 +113,10 @@ export class QuizzesComponent implements OnInit{
     });
   }
 
+  leaderboards(id: number){
+    this.router.navigate(['/quizzes', id, 'leaderboards']);
+  }
+
   play(id: number){
     console.log('play action');
     this.apiService.startSession(id.toString()).subscribe(
@@ -122,9 +126,7 @@ export class QuizzesComponent implements OnInit{
           panelClass: ['snackbar-success'],
           duration: 3000
         });
-        const domain = window.location.origin;
-        // window.open(domain+`/play?id=${response.id}`, '_blank');
-        this.router.navigate([{ outlets: { playOutlet: ['play'] } }], { queryParams: { id: response.id } });
+        this.router.navigate(['/host', response.id]);
 
       },
 (error: HttpErrorResponse) => {

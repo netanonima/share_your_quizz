@@ -59,7 +59,7 @@ export class QuestionsService {
       where: {
         quizz: quizz,
       },
-      select: ['id', 'question', 'media'],
+      select: ['id', 'question', 'media', 'listen_first', 'progressive_image'],
       relations: ['media'],
     });
     if (!question) {
@@ -83,6 +83,12 @@ export class QuestionsService {
       throw new ForbiddenException('You do not have permission');
     }
     question.question = updateQuestionDto.question;
+    if (updateQuestionDto.listen_first !== undefined) {
+      question.listen_first = updateQuestionDto.listen_first;
+    }
+    if (updateQuestionDto.progressive_image !== undefined) {
+      question.progressive_image = updateQuestionDto.progressive_image;
+    }
     question.quizz.modified_on = new Date();
 
     if (updateQuestionDto.media && updateQuestionDto.mediaName) {

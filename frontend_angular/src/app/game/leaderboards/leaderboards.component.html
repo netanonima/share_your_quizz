@@ -1,0 +1,73 @@
+<div class="g-root boards-page">
+  <div class="wrap">
+    <header class="head">
+      <div>
+        <a routerLink="/quizzes" class="back" i18n="@@boardsBack">← My quizzes</a>
+        <p class="g-muted quizz">{{ quizzTitle() }}</p>
+        <h1 class="g-display" i18n="@@boardsTitle">Leaderboards</h1>
+      </div>
+      <button type="button" class="g-btn-ghost" (click)="fullscreen()">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <ng-container i18n="@@gameFullscreen">Full screen</ng-container>
+      </button>
+    </header>
+
+    @if (failed()) {
+      <p class="g-error" role="alert" i18n="@@boardsError">The leaderboards could not be loaded.</p>
+    } @else if (boards(); as list) {
+      @if (list.length === 0) {
+        <div class="empty g-card">
+          <p class="g-display" i18n="@@boardsEmpty">No leaderboard yet.</p>
+          <p class="g-muted" i18n="@@boardsEmptyHint">At the end of a game, choose to save the scores into a new leaderboard.</p>
+        </div>
+      } @else {
+        <div class="layout">
+          <nav class="list" i18n-aria-label="@@boardsTitle" aria-label="Leaderboards">
+            @for (b of list; track b.id) {
+              <button type="button" class="item" [class.active]="board()?.id === b.id" (click)="open(b.id)">
+                <span class="name">{{ b.name }}</span>
+                <span class="meta" i18n="@@gameBoardMeta">{b.games, plural, =1 {1 game} other {{{ b.games }} games}} · {b.players, plural, =1 {1 player} other {{{ b.players }} players}}</span>
+              </button>
+            }
+          </nav>
+
+          @if (board(); as bd) {
+            <section class="detail">
+              <div class="detail-head">
+                <h2 class="g-display">{{ bd.name }}</h2>
+                <button type="button" class="g-btn-ghost danger" (click)="remove()">
+                  @if (confirmDelete()) { <ng-container i18n="@@boardsConfirmDelete">Click again to delete</ng-container> }
+                  @else { <ng-container i18n="@@boardsDelete">Delete</ng-container> }
+                </button>
+              </div>
+              <div class="table-wrap">
+                <table class="t">
+                  <thead>
+                    <tr>
+                      <th scope="col" class="c-rank" i18n="@@boardsRank">Rank</th>
+                      <th scope="col" i18n="@@boardsPseudo">Pseudo</th>
+                      <th scope="col" class="c-date" i18n="@@boardsPlayedOn">Played on</th>
+                      <th scope="col" class="c-score" i18n="@@boardsScore">Score</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    @for (e of bd.entries; track $index) {
+                      <tr>
+                        <td class="c-rank g-display" [class]="medal(e.rank)">{{ e.rank }}</td>
+                        <th scope="row">{{ e.pseudo }}</th>
+                        <td class="c-date">{{ date(e.played_on) }}</td>
+                        <td class="c-score g-display">{{ fmt(e.score) }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            </section>
+          }
+        </div>
+      }
+    } @else {
+      <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+    }
+  </div>
+</div>

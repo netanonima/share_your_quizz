@@ -28,4 +28,12 @@ export class Question {
   @OneToOne(() => Media, (media) => media.question, { cascade: true })
   @JoinColumn()
   media: Media;
+
+  /** Audio/video: play the media before showing the choices. */
+  @Column({ default: false })
+  listen_first: boolean;
+
+  /** Image: starts blurred and gets sharp while players answer. */
+  @Column({ default: false })
+  progressive_image: boolean;
 }

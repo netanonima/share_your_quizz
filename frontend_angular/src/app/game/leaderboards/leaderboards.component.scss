@@ -1,0 +1,141 @@
+.boards-page {
+  background-size: 28px 28px;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 32px 24px 56px;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+
+  h1 { font-size: 40px; margin-top: 2px; }
+}
+
+.back {
+  display: inline-block;
+  margin-bottom: 18px;
+  color: var(--g-text-2);
+  text-decoration: none;
+  font-weight: 600;
+  min-height: 24px;
+}
+
+.quizz { font-size: 15px; }
+
+.empty {
+  margin-top: 32px;
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+
+  .g-display { font-size: 24px; }
+}
+
+.layout {
+  margin-top: 32px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+  align-items: flex-start;
+}
+
+.list {
+  flex: 1 1 260px;
+  max-width: 340px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  background: var(--g-surface);
+  border: 1px solid var(--g-line);
+  color: var(--g-text);
+  text-align: left;
+  cursor: pointer;
+
+  .name { font-size: 17px; font-weight: 600; }
+  .meta { font-size: 14px; color: var(--g-muted); }
+
+  &.active {
+    background: #1e1a3d;
+    border-color: var(--g-accent);
+    .meta { color: #b9b2f0; }
+  }
+}
+
+.detail {
+  flex: 999 1 560px;
+  min-width: 0;
+}
+
+.detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+
+  h2 { font-size: 26px; }
+}
+
+.danger {
+  border-color: #5a2a33;
+  color: var(--g-bad);
+}
+
+.table-wrap { overflow-x: auto; }
+
+.t {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: clip;
+  border-radius: 16px;
+  border: 1px solid var(--g-line);
+
+  th,
+  td {
+    padding: 13px 16px;
+    border-bottom: 1px solid #22263f;
+    text-align: left;
+  }
+
+  thead th {
+    background: var(--g-surface);
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--g-muted);
+  }
+
+  tbody tr:last-child td,
+  tbody tr:last-child th {
+    border-bottom: 0;
+  }
+
+  tbody th { font-size: 17px; font-weight: 600; }
+  .c-rank { width: 10%; font-size: 20px; color: var(--g-muted); }
+  .c-rank.gold { color: var(--g-gold); }
+  .c-rank.silver { color: var(--g-silver); }
+  .c-rank.bronze { color: var(--g-bronze); }
+  .c-date { width: 22%; text-align: right; color: var(--g-text-2); }
+  .c-score { width: 18%; text-align: right; font-size: 18px; }
+}
+
+.g-dots { margin-top: 48px; }

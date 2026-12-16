@@ -1,0 +1,186 @@
+<div class="g-root phone">
+  @if (!code()) {
+    <!-- No code in the link: ask for it -->
+    <div class="screen form">
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="g-display">Share your quizz</span></div>
+      <h1 class="g-display title" i18n="@@gameEnterCode">Enter the game code</h1>
+      <p class="g-muted" i18n="@@gameCodeOnScreen">It is shown on the main screen.</p>
+      <form (ngSubmit)="goToCode()" class="fields">
+        <label for="code" class="lbl" i18n="@@gameCode">Code</label>
+        <input id="code" name="code" class="g-input code-input" autocomplete="off" autocapitalize="characters" maxlength="6"
+               [ngModel]="codeInput()" (ngModelChange)="codeInput.set($event)">
+        <button type="submit" class="g-btn wide" i18n="@@gameContinue">Continue</button>
+      </form>
+    </div>
+  } @else if (kicked()) {
+    <div class="screen center">
+      <h1 class="g-display title" i18n="@@gameKicked">You were removed from this game</h1>
+      <p class="g-muted" i18n="@@gameKickedHint">Ask the host if you think this is a mistake.</p>
+    </div>
+  } @else if (state(); as s) {
+    @if (!connected()) {
+      <p class="banner" role="status" i18n="@@gameConnectionLost">Connection lost, reconnecting…</p>
+    } @else if (!s.hostConnected && s.phase !== 'ended') {
+      <p class="banner" role="status" i18n="@@gameHostAway">The host is disconnected. The game will resume when they are back.</p>
+    }
+
+    @switch (s.phase) {
+      @case ('lobby') {
+        <div class="screen center">
+          <span class="avatar big g-choice-1">{{ initial(s.pseudo) }}</span>
+          <h1 class="g-display title" i18n="@@gameYouAreIn">You're in, {{ s.pseudo }}!</h1>
+          <p class="sub" i18n="@@gameWaitStart">Waiting for the game to start</p>
+          <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="g-muted" i18n="@@gameLookAtScreen">Look at the main screen</p>
+          <button type="button" class="link" (click)="notMe()" i18n="@@gameNotMe">Not {{ s.pseudo }}? Join with another pseudo</button>
+        </div>
+      }
+
+      @case ('listening') {
+        <div class="screen center">
+          <p class="g-muted count">{{ s.questionIndex + 1 }} / {{ s.questionCount }}</p>
+          <h1 class="g-display title" i18n="@@gameListen">Listen…</h1>
+          <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="g-muted" i18n="@@gameChoicesSoon">The choices are coming</p>
+        </div>
+      }
+
+      @case ('question') {
+        @if (s.question; as q) {
+          @if (!q.answered && q.choices) {
+            <div class="screen question">
+              <header class="qhead">
+                <span class="g-display">{{ q.index + 1 }} / {{ s.questionCount }}</span>
+                <div class="track" aria-hidden="true"><span [style.width.%]="progress()"></span></div>
+              </header>
+              <h1 class="g-display qtext">{{ q.text }}</h1>
+              <div class="choices" [class.list]="q.choices.length > 4">
+                @for (c of q.choices; track c.id; let i = $index) {
+                  <button type="button" class="choice" [class]="choiceClass(i)" (click)="answer(q.index, c.id)">
+                    <g-shape [index]="i" [size]="26" class="corner" />
+                    <span class="g-display">{{ c.text }}</span>
+                  </button>
+                }
+              </div>
+            </div>
+          } @else {
+            <div class="screen center">
+              @if (answeredIndex() >= 0) {
+                <span class="sent" [class]="choiceClass(answeredIndex())"><g-shape [index]="answeredIndex()" [size]="44" /></span>
+              }
+              <h1 class="g-display title" i18n="@@gameAnswerSent">Answer sent!</h1>
+              <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+              <p class="g-muted" i18n="@@gameWaitOthers">Waiting for the others</p>
+            </div>
+          }
+        }
+      }
+
+      @case ('reveal') { <ng-container *ngTemplateOutlet="feedback"></ng-container> }
+      @case ('questionRanking') { <ng-container *ngTemplateOutlet="feedback"></ng-container> }
+      @case ('scoreboard') { <ng-container *ngTemplateOutlet="feedback"></ng-container> }
+
+      @case ('podium') {
+        <div class="screen center">
+          <h1 class="g-display title" i18n="@@gamePodiumOnScreen">The podium is on the main screen!</h1>
+          <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="g-muted" i18n="@@gameYourRankSoon">Your final rank comes right after.</p>
+        </div>
+      }
+
+      @default {
+        @if (s.final; as f) {
+          <div class="screen final">
+            <p class="sub" i18n="@@gameOverFor">Game over, {{ s.pseudo }}</p>
+            <p class="strong" i18n="@@gameYouFinish">You finish</p>
+            <div class="ring" [class]="medal(f.rank)">
+              <span class="g-display">{{ rank().n }}<sup>{{ rank().suffix }}</sup></span>
+            </div>
+            <p class="g-muted" i18n="@@gameOutOf">out of {{ f.total }} players</p>
+            <p class="g-display pts">{{ fmt(f.score) }} pts</p>
+            <ol class="top">
+              @for (t of f.top; track $index) {
+                <li [class.me]="t.pseudo === s.pseudo">
+                  <span class="g-display r" [class]="medal(t.rank)">{{ t.rank }}</span>
+                  <span class="n">{{ t.pseudo }}</span>
+                  <span class="g-display">{{ fmt(t.score) }}</span>
+                </li>
+              }
+            </ol>
+          </div>
+        }
+      }
+    }
+
+    <ng-template #feedback>
+      @if (s.result; as r) {
+        <div class="screen feedback">
+          <section class="verdict" [class.good]="r.correct" [class.bad]="r.answered && !r.correct" [class.none]="!r.answered">
+            <span class="mark" aria-hidden="true">
+              @if (r.correct) {
+                <svg width="52" height="52" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg>
+              } @else {
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+              }
+            </span>
+            <h1 class="g-display">
+              @if (r.correct) { <ng-container i18n="@@gameRight">Right answer!</ng-container> }
+              @else if (r.answered) { <ng-container i18n="@@gameWrong">Wrong answer</ng-container> }
+              @else { <ng-container i18n="@@gameNoAnswer">No answer</ng-container> }
+            </h1>
+            <p class="g-display gain">+{{ r.points }}</p>
+            <p class="small" i18n="@@gamePointsThisQuestion">points for this question</p>
+          </section>
+          <section class="cards">
+            @if (r.standing; as st) {
+              <div class="g-card row">
+                <span class="g-display big-rank">{{ rank().n }}<sup>{{ rank().suffix }}</sup></span>
+                <div class="grow">
+                  <p class="strong" i18n="@@gameInRanking">in the ranking</p>
+                  <p class="g-muted" i18n="@@gameOutOf">out of {{ st.total }} players</p>
+                </div>
+                @if (s.questionIndex > 0) {
+                  @if (move() > 0) { <span class="up">▲ {{ move() }}</span> }
+                  @else if (move() < 0) { <span class="down">▼ {{ -move() }}</span> }
+                }
+              </div>
+              <div class="g-card row">
+                <span class="strong grow" i18n="@@gameTotalScore">Total score</span>
+                <span class="g-display total">{{ fmt(st.score) }}</span>
+              </div>
+              <p class="g-muted next" i18n="@@gameNextSoon">Next question in a moment…</p>
+            } @else {
+              <div class="g-card suspense">
+                <p class="g-display" i18n="@@gameLastQuestionDone">That was the last question!</p>
+                <p class="g-muted" i18n="@@gameRankingOnScreen">The final ranking is revealed on the main screen.</p>
+              </div>
+            }
+          </section>
+        </div>
+      }
+    </ng-template>
+  } @else {
+    <!-- Not in the game yet: pick a pseudo -->
+    <div class="screen form">
+      <div class="brand"><span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="g-display">Share your quizz</span></div>
+      @if (resuming() && !error()) {
+        <div class="center grow">
+          <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+      } @else {
+        <p class="g-muted lead" i18n="@@gameYouJoin">You are joining game</p>
+        <h1 class="g-display title">{{ code() }}</h1>
+        <form (ngSubmit)="join()" class="fields">
+          <label for="pseudo" class="lbl" i18n="@@gameYourPseudo">Your pseudo</label>
+          <input id="pseudo" name="pseudo" class="g-input" autocomplete="nickname" maxlength="20"
+                 [class.g-invalid]="!!errorText()" [attr.aria-invalid]="!!errorText()" aria-describedby="err"
+                 [ngModel]="pseudo()" (ngModelChange)="pseudo.set($event)">
+          @if (errorText()) {
+            <p id="err" class="g-error" role="alert">{{ errorText() }}</p>
+          }
+          <button type="submit" class="g-btn wide" [disabled]="sending() || !pseudo().trim()" i18n="@@gameJoin">Join</button>
+        </form>
+      }
+    </div>
+  }
+</div>
