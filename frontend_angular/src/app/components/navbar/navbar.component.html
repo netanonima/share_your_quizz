@@ -13,10 +13,18 @@
     <div class="desktop-only normal-buttons">
       <!-- add a class is the current route is-->
       <a mat-button routerLink="/" routerLinkActive="current" [routerLinkActiveOptions]="{exact:true}" i18n>Home</a>
-      <a mat-button routerLink="/login" routerLinkActive="current" *ngIf="!authService.isAuthenticated()" i18n>Login</a>
-      <a mat-button (click)="logout()" *ngIf="authService.isAuthenticated()" i18n>Logout</a>
-      <a mat-button routerLink="/register" routerLinkActive="current" *ngIf="!authService.isAuthenticated()" i18n>Register</a>
-      <a mat-button routerLink="/quizzes" routerLinkActive="current" *ngIf="authService.isAuthenticated()" i18n>Quizzes</a>
+      @if (!authService.isAuthenticated()) {
+        <a mat-button routerLink="/login" routerLinkActive="current" i18n>Login</a>
+      }
+      @if (authService.isAuthenticated()) {
+        <a mat-button (click)="logout()" i18n>Logout</a>
+      }
+      @if (!authService.isAuthenticated()) {
+        <a mat-button routerLink="/register" routerLinkActive="current" i18n>Register</a>
+      }
+      @if (authService.isAuthenticated()) {
+        <a mat-button routerLink="/quizzes" routerLinkActive="current" i18n>Quizzes</a>
+      }
     </div>
 
     <mat-menu #languageMenu="matMenu" class="language-menu">
@@ -48,10 +56,18 @@
     <mat-sidenav color="primary" #sidenav class="mobile-only" mode="over" opened="false">
       <div class="column" style="overflow-y: auto; height: 100%;">
         <a mat-button routerLink="/" (click)="closeSidenav()" i18n>Home</a>
-        <a mat-button routerLink="/login" *ngIf="!authService.isAuthenticated()" (click)="closeSidenav()" i18n>Login</a>
-        <a mat-button (click)="logout()" *ngIf="authService.isAuthenticated()" (click)="closeSidenav()" i18n>Logout</a>
-        <a mat-button routerLink="/register" *ngIf="!authService.isAuthenticated()" (click)="closeSidenav()" i18n>Register</a>
-        <a mat-button routerLink="/quizzes" *ngIf="authService.isAuthenticated()" (click)="closeSidenav()" i18n>Quizzes</a>
+        @if (!authService.isAuthenticated()) {
+          <a mat-button routerLink="/login" (click)="closeSidenav()" i18n>Login</a>
+        }
+        @if (authService.isAuthenticated()) {
+          <a mat-button (click)="logout()" (click)="closeSidenav()" i18n>Logout</a>
+        }
+        @if (!authService.isAuthenticated()) {
+          <a mat-button routerLink="/register" (click)="closeSidenav()" i18n>Register</a>
+        }
+        @if (authService.isAuthenticated()) {
+          <a mat-button routerLink="/quizzes" (click)="closeSidenav()" i18n>Quizzes</a>
+        }
       </div>
     </mat-sidenav>
     <mat-sidenav-content class="fill">

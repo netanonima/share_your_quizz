@@ -10,23 +10,25 @@
       <th i18n>Actions</th>
     </tr>
 
-    <tr *ngFor="let question of sortedData; let i = index">
-      <td>{{ i + 1 }}</td>
-      <td class="shorter-on-small">{{ question.question }}</td>
-      <td>
-        <button mat-icon-button color="primary" (click)="rename(question.id)">
-          <mat-icon>abc</mat-icon>
-        </button>
-        <button mat-icon-button color="primary" (click)="edit(question.id)">
-          <mat-icon>edit</mat-icon>
-        </button>
-        <button mat-icon-button color="primary" (click)="manageMedia(question.id)">
-          <mat-icon>movie</mat-icon>
-        </button>
-        <button mat-icon-button color="warn" (click)="delete(question.id)">
-          <mat-icon>delete</mat-icon>
-        </button>
-      </td>
-    </tr>
+    @for (question of sortedData; track question; let i = $index) {
+      <tr>
+        <td>{{ i + 1 }}</td>
+        <td class="shorter-on-small">{{ question.question }}</td>
+        <td>
+          <button mat-icon-button color="primary" (click)="rename(question.id)">
+            <mat-icon>abc</mat-icon>
+          </button>
+          <button mat-icon-button color="primary" (click)="edit(question.id)">
+            <mat-icon>edit</mat-icon>
+          </button>
+          <button mat-icon-button color="primary" (click)="manageMedia(question.id)">
+            <mat-icon>movie</mat-icon>
+          </button>
+          <button mat-icon-button color="warn" (click)="delete(question.id)">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </td>
+      </tr>
+    }
   </table>
 </div>
