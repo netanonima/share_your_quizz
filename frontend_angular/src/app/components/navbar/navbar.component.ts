@@ -35,7 +35,8 @@ export class NavbarComponent implements OnInit{
     protected readonly provideRouter = provideRouter;
 
     ngOnInit() {
-      const isGame = (url: string) => /^\/(host|join)(\/|$|\?)/.test(url);
+      const isGame = (url: string) =>
+        /^\/(host|join)(\/|$|\?)/.test(url) || /^\/quizzes\/\d+\/leaderboards/.test(url);
       this.inGame = isGame(this.router.url);
       this.router.events
         .pipe(filter((e) => e instanceof NavigationEnd))

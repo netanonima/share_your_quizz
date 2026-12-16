@@ -59,6 +59,7 @@ export interface HostView {
       }[]
     | null;
   ranking: { id: string; pseudo: string; score: number; rank: number }[] | null;
+  leaderboards: { id: number; name: string; games: number; players: number }[] | null;
   preload: MediaView | null;
 }
 

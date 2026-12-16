@@ -78,8 +78,14 @@ export class GameSocketService implements OnDestroy {
     this.socket?.emit('host:kick', { playerId });
   }
 
-  save(mode: 'none'): void {
-    this.socket?.emit('host:save', { mode });
+  save(
+    target:
+      | { mode: 'none' }
+      | { mode: 'existing'; leaderboardId: number }
+      | { mode: 'new'; name: string },
+  ): void {
+    this.error.set(null);
+    this.socket?.emit('host:save', target);
   }
 
   ngOnDestroy(): void {

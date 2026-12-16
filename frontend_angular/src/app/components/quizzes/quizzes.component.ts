@@ -113,6 +113,10 @@ export class QuizzesComponent implements OnInit{
     });
   }
 
+  leaderboards(id: number){
+    this.router.navigate(['/quizzes', id, 'leaderboards']);
+  }
+
   play(id: number){
     console.log('play action');
     this.apiService.startSession(id.toString()).subscribe(

@@ -180,16 +180,42 @@
           }
 
           @case ('save') {
-            <div class="save g-card">
-              <h1 class="g-display" i18n="@@gameSaveTitle">Save the scores?</h1>
-              <p class="g-muted" i18n="@@gameSaveSub">{{ s.title }} · {{ s.players.length }} players</p>
-              <label class="option selected">
-                <input type="radio" name="board" checked>
+            <form class="save g-card" (ngSubmit)="saveScores()">
+              <div>
+                <h1 class="g-display" i18n="@@gameSaveTitle">Save the scores?</h1>
+                <p class="g-muted" i18n="@@gameSaveSub">{{ s.title }} · {{ s.players.length }} players</p>
+              </div>
+              @if (s.leaderboards?.length) {
+                <fieldset>
+                  <legend i18n="@@gameAddToBoard">Add to a leaderboard</legend>
+                  @for (b of s.leaderboards; track b.id) {
+                    <label class="option" [class.selected]="saveSelection() === 'b' + b.id">
+                      <input type="radio" name="board" [checked]="saveSelection() === 'b' + b.id" (change)="saveChoice.set('b' + b.id)">
+                      <span class="opt-name">{{ b.name }}</span>
+                      <span class="g-muted" i18n="@@gameBoardMeta">{b.games, plural, =1 {1 game} other {{{ b.games }} games}} · {b.players, plural, =1 {1 player} other {{{ b.players }} players}}</span>
+                    </label>
+                  }
+                </fieldset>
+              }
+              <label class="option" [class.selected]="saveSelection() === 'new'">
+                <input type="radio" name="board" [checked]="saveSelection() === 'new'" (change)="saveChoice.set('new')">
+                <span class="opt-name nowrap" i18n="@@gameNewBoard">New leaderboard</span>
+                <input class="name" name="boardName" maxlength="80" autocomplete="off"
+                       i18n-placeholder="@@gameNewBoardPlaceholder" placeholder="Name, e.g. Café du Commerce, Sion"
+                       i18n-aria-label="@@gameNewBoardName" aria-label="Name of the new leaderboard"
+                       [ngModel]="newBoardName()" (ngModelChange)="newBoardName.set($event)" (focus)="saveChoice.set('new')">
+              </label>
+              <label class="option" [class.selected]="saveSelection() === 'none'">
+                <input type="radio" name="board" [checked]="saveSelection() === 'none'" (change)="saveChoice.set('none')">
                 <span class="opt-name" i18n="@@gameDontSave">Don't save</span>
                 <span class="g-muted" i18n="@@gameDontSaveHint">handy for a test game</span>
               </label>
-              <button type="button" class="g-btn" (click)="finishWithoutSaving()" i18n="@@gameFinishWithoutSaving">Finish without saving</button>
-            </div>
+              @if (error()) { <p class="g-error" role="alert">{{ errorText() }}</p> }
+              <button type="submit" class="g-btn" [disabled]="saving() || (saveSelection() === 'new' && !newBoardName().trim())">
+                @if (saveSelection() === 'none') { <ng-container i18n="@@gameFinishWithoutSaving">Finish without saving</ng-container> }
+                @else { <ng-container i18n="@@gameSaveAndFinish">Save and finish</ng-container> }
+              </button>
+            </form>
           }
 
           @case ('ended') {
@@ -205,7 +231,7 @@
 
       <footer class="bottom">
         <span class="msg">
-          @if (error()) { <span class="g-error" role="alert">{{ errorText() }}</span> }
+          @if (error() && s.phase !== 'save') { <span class="g-error" role="alert">{{ errorText() }}</span> }
           @else if (!connected()) { <span class="g-muted" i18n="@@gameReconnecting">Reconnecting…</span> }
           @else if (s.phase === 'podium') {
             <span class="g-muted rest">

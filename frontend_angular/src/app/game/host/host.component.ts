@@ -12,6 +12,7 @@ import {
   untracked,
 } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
+import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { QRCodeComponent } from 'angularx-qrcode';
 import { BACKEND_URL } from '../../constants';
@@ -37,6 +38,7 @@ const STAGE_H = 720;
   standalone: true,
   imports: [
     NgTemplateOutlet,
+    FormsModule,
     QRCodeComponent,
     RouterLink,
     ShapeComponent,
@@ -63,6 +65,15 @@ export class HostComponent implements OnInit, OnDestroy {
   readonly scale = signal(1);
   readonly choiceClass = choiceClass;
   readonly rowHeight = ROW_H;
+
+  // Save step: 'b<id>' (existing leaderboard), 'new' or 'none'.
+  readonly saveChoice = signal<string>('');
+  readonly newBoardName = signal('');
+  readonly saving = signal(false);
+  readonly saveSelection = computed(() => {
+    const boards = this.state()?.leaderboards ?? [];
+    return this.saveChoice() || (boards.length ? `b${boards[0].id}` : 'new');
+  });
 
   // Scoreboard animation: 'before' (old scores, old order), 'count'
   // (scores going up), 'after' (new order).
@@ -200,6 +211,12 @@ export class HostComponent implements OnInit, OnDestroy {
         return $localize`:@@gameErrUnauthorized:Your session has expired. Log in again.`;
       case 'HOST_REPLACED':
         return $localize`:@@gameErrHostReplaced:This game was opened in another window.`;
+      case 'NAME_REQUIRED':
+        return $localize`:@@gameErrNameRequired:Give the new leaderboard a name.`;
+      case 'PSEUDO_CONFLICT':
+        return $localize`:@@gameErrPseudoConflict:A pseudo of this game is already in a leaderboard of this quizz. Choose another leaderboard or don't save.`;
+      case 'LEADERBOARD_NOT_FOUND':
+        return $localize`:@@gameErrBoardNotFound:This leaderboard no longer exists.`;
       case 'NO_QUESTIONS':
         return $localize`:@@gameErrNoQuestions:This quizz has no questions.`;
       default:
@@ -290,8 +307,14 @@ export class HostComponent implements OnInit, OnDestroy {
     this.game.kick(id);
   }
 
-  finishWithoutSaving(): void {
-    this.game.save('none');
+  saveScores(): void {
+    const choice = this.saveSelection();
+    if (choice === 'new' && !this.newBoardName().trim()) return;
+    this.saving.set(true);
+    setTimeout(() => this.saving.set(false), 1500);
+    if (choice === 'none') this.game.save({ mode: 'none' });
+    else if (choice === 'new') this.game.save({ mode: 'new', name: this.newBoardName().trim() });
+    else this.game.save({ mode: 'existing', leaderboardId: Number(choice.slice(1)) });
   }
 
   fullscreen(): void {
