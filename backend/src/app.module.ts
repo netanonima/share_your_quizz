@@ -18,6 +18,7 @@ import { MediasModule } from './medias/medias.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { AuthModule } from './auth/auth.module';
 import { PlaySocketsModule } from './play-sockets/play-sockets.module';
+import { GameModule } from './game/game.module';
 
 @Module({
   imports: [
@@ -48,6 +49,7 @@ import { PlaySocketsModule } from './play-sockets/play-sockets.module';
     SessionsModule,
     AuthModule,
     PlaySocketsModule,
+    GameModule,
   ],
   controllers: [AppController],
   providers: [AppService],
