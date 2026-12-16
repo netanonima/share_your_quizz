@@ -1,63 +1,52 @@
-<h1 i18n>Registration</h1>
-<form [formGroup]="registerForm" class="form-fields" @fadeInOut (ngSubmit)="register()">
-  <div>
-    <mat-form-field>
-      <mat-label i18n>Enter your username</mat-label>
-      <input matInput placeholder="James1234" formControlName="username" required>
-      <mat-icon matSuffix>person_outline</mat-icon>
-      @if ((registerForm.get('username')?.invalid)) {
-        <mat-error>
-          {{getErrorMessage('username')}}
-        </mat-error>
-      }
-    </mat-form-field>
+<div class="auth">
+  <div class="auth-card">
+    @if (!sentTo) {
+      <h1 i18n="@@registerTitle">Create an account</h1>
+      <p class="lead" i18n="@@registerLead">Free. You will receive an e-mail to confirm your address.</p>
 
+      <form [formGroup]="registerForm" (ngSubmit)="register()">
+        <mat-form-field>
+          <mat-label i18n="@@usernameLabel">Username</mat-label>
+          <input matInput formControlName="username" autocomplete="username" autocapitalize="none">
+          <mat-hint i18n="@@usernameHint">4 to 24 letters, digits, . _ or -</mat-hint>
+          <mat-error>{{ error('username') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field>
+          <mat-label i18n="@@emailLabel">E-mail</mat-label>
+          <input matInput type="email" formControlName="email" autocomplete="email">
+          <mat-error>{{ error('email') }}</mat-error>
+        </mat-form-field>
+
+        <ng-container formGroupName="passwords">
+          <mat-form-field>
+            <mat-label i18n="@@passwordLabel">Password</mat-label>
+            <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password">
+            <button mat-icon-button matSuffix type="button" (click)="showPassword = !showPassword" [attr.aria-pressed]="showPassword" i18n-aria-label="@@showPassword" aria-label="Show the password">
+              <mat-icon>{{ showPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+            </button>
+            <mat-hint i18n="@@passwordHint">At least 8 characters</mat-hint>
+            <mat-error>{{ error('passwords.password') }}</mat-error>
+          </mat-form-field>
+
+          <mat-form-field>
+            <mat-label i18n="@@passwordAgainLabel">Password again</mat-label>
+            <input matInput [type]="showPassword ? 'text' : 'password'" formControlName="confirmPassword" autocomplete="new-password" [errorStateMatcher]="mismatchMatcher">
+            <mat-error>{{ mismatch() ? mismatchText : error('passwords.confirmPassword') }}</mat-error>
+          </mat-form-field>
+        </ng-container>
+
+        <button matButton="filled" class="submit" type="submit" [disabled]="sending" i18n="@@registerSubmit">Create my account</button>
+      </form>
+
+      <p class="alt">
+        <span i18n="@@haveAccount">Already have an account?</span>
+        <a class="link" routerLink="/login" i18n="@@navLogin">Log in</a>
+      </p>
+    } @else {
+      <h1 i18n="@@registerSentTitle">Check your e-mails</h1>
+      <p class="lead" i18n="@@registerSentText">We sent a link to {{ sentTo }}. Open it to confirm your account, then log in.</p>
+      <a matButton="filled" class="submit" routerLink="/login" i18n="@@navLogin">Log in</a>
+    }
   </div>
-
-  <div>
-    <mat-form-field>
-      <mat-label i18n>Enter your email</mat-label>
-      <input matInput placeholder="james@example.com" formControlName="email" required>
-      <mat-icon matSuffix>mail_outline</mat-icon>
-      @if ((registerForm.get('email')?.invalid)) {
-        <mat-error>
-          {{getErrorMessage('email')}}
-        </mat-error>
-      }
-    </mat-form-field>
-  </div>
-
-  <div formGroupName="passwords">
-    <div>
-      <mat-form-field>
-        <mat-label i18n>Enter your password</mat-label>
-        <input type="password" matInput placeholder="********" formControlName="password" required>
-        <mat-icon matSuffix>password_outline</mat-icon>
-        @if ((registerForm.get('passwords.password')?.invalid)) {
-          <mat-error>
-            {{getErrorMessage('passwords.password')}}
-          </mat-error>
-        }
-
-      </mat-form-field>
-    </div>
-
-    <div>
-      <mat-form-field>
-        <mat-label i18n>Enter your password again</mat-label>
-        <input type="password" matInput placeholder="********" formControlName="confirmPassword" required>
-        <mat-icon matSuffix>password_outline</mat-icon>
-        @if ((registerForm.get('passwords.confirmPassword')?.invalid) || (registerForm.get('passwords')?.hasError('mismatch'))) {
-          <mat-error>
-            {{(registerForm.get('passwords')?.hasError('mismatch')) ? 'Passwords do not match' : getErrorMessage('passwords.confirmPassword')}}
-          </mat-error>
-        }
-      </mat-form-field>
-    </div>
-  </div>
-</form>
-
-<div class="form-buttons">
-  <button type="submit" mat-stroked-button color="primary" (click)="register()" [disabled]="registerForm.invalid" i18n>Register</button>
-  <button mat-stroked-button color="accent" (click)="cancel()" i18n>Cancel</button>
 </div>

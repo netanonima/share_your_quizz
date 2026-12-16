@@ -1,64 +1,80 @@
-<h1 i18n>Quizzes</h1>
-<button mat-fab color="primary" (click)="add()" class="add-button">
-  <mat-icon>add</mat-icon>
-</button>
-<div class="quizzes-content">
-  <table matSort (matSortChange)="sortData($event)" class="quizzes">
-    <tr>
-      <th mat-sort-header="quizz" i18n>Name</th>
-      <th mat-sort-header="created_on" class="hide-on-small" i18n>Creation</th>
-      <th mat-sort-header="modified_on" class="hide-on-small" i18n>Last modification</th>
-      <th>Actions</th>
-    </tr>
-
-    @for (quizz of sortedData; track quizz) {
-      <tr>
-        <td>{{ quizz.quizz }}</td>
-        <td class="hide-on-small">
-          @if (quizz.created_on) {
-            <span>
-              {{ moment(quizz.created_on).format('LL LTS') }}
-            </span>
-          }
-          @if (!quizz.created_on) {
-            <span>
-              -
-            </span>
-          }
-        </td>
-        <td class="hide-on-small">
-          @if (quizz.modified_on) {
-            <span>
-              {{ moment(quizz.modified_on).format('LL LTS') }}
-            </span>
-          }
-          @if (!quizz.modified_on) {
-            <span>
-              -
-            </span>
-          }
-        </td>
-        <td>
-          <button mat-icon-button color="primary" (click)="play(quizz.id)">
-            <mat-icon>play_arrow</mat-icon>
-          </button>
-          <button mat-icon-button color="primary" (click)="leaderboards(quizz.id)" i18n-aria-label="@@quizzLeaderboards" aria-label="Leaderboards">
-            <mat-icon>leaderboard</mat-icon>
-          </button>
-          <button mat-icon-button color="primary" (click)="rename(quizz.id)">
-            <mat-icon>abc</mat-icon>
-          </button>
-          <button mat-icon-button color="primary" (click)="edit(quizz.id)">
-            <mat-icon>edit</mat-icon>
-          </button>
-          <button mat-icon-button color="primary" (click)="param(quizz.id)">
-            <mat-icon>settings</mat-icon>
-          </button>
-          <button mat-icon-button color="warn" (click)="delete(quizz.id)">
-            <mat-icon>delete</mat-icon>
-          </button>
-        </td>
-      </tr>
+<div class="page">
+  <div class="page-head">
+    <div>
+      <h1 i18n="@@quizzesTitle">My quizzes</h1>
+      @if (quizzes().length) {
+        <p class="sub" i18n="@@quizzesCount">{quizzes().length, plural, =1 {1 quiz} other {{{quizzes().length}} quizzes}}</p>
+      }
+    </div>
+    @if (quizzes().length) {
+      <button matButton="filled" (click)="add()">
+        <mat-icon>add</mat-icon>
+        <span i18n="@@quizzesNew">New quiz</span>
+      </button>
     }
-  </table>
+  </div>
+
+  @if (loaded() && !quizzes().length) {
+    <div class="card empty">
+      <span class="logo-mark big" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h2 i18n="@@quizzesEmptyTitle">No quiz yet</h2>
+      <p i18n="@@quizzesEmptyText">Write your questions and their choices, then launch the game on a big screen. Players answer with their phone.</p>
+      <button matButton="filled" (click)="add()">
+        <mat-icon>add</mat-icon>
+        <span i18n="@@quizzesCreateFirst">Create my first quiz</span>
+      </button>
+    </div>
+  }
+
+  <div class="grid">
+    @for (q of quizzes(); track q.id; let i = $index) {
+      <article class="qz card">
+        <a class="qz-main" [routerLink]="['/quizzes', q.id]">
+          <span class="qz-tile c{{ i % 4 }}" aria-hidden="true">{{ initial(q.quizz) }}</span>
+          <span class="qz-text">
+            <h2 class="qz-name">{{ q.quizz }}</h2>
+            <span class="qz-meta">
+              <span i18n="@@quizzQuestionCount">{q.questions_count ?? 0, plural, =0 {No questions} =1 {1 question} other {{{q.questions_count}} questions}}</span>
+              <span class="dot" aria-hidden="true">·</span>
+              <span>{{ edited(q) }}</span>
+            </span>
+          </span>
+        </a>
+        <div class="qz-actions">
+          <button matButton="filled" class="play" (click)="play(q)" [disabled]="!q.questions_count || starting() === q.id">
+            <mat-icon>play_arrow</mat-icon>
+            <span i18n="@@quizzPlay">Play</span>
+          </button>
+          <a matButton="text" [routerLink]="['/quizzes', q.id]">
+            <span i18n="@@quizzEdit">Edit</span>
+          </a>
+          <span class="grow"></span>
+          <button mat-icon-button [matMenuTriggerFor]="quizzMenu" [matMenuTriggerData]="{ q: q }" i18n-aria-label="@@moreActions" aria-label="More actions">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </div>
+      </article>
+    }
+  </div>
 </div>
+
+<mat-menu #quizzMenu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-q="q">
+    <button mat-menu-item (click)="rename(q)">
+      <mat-icon>edit</mat-icon>
+      <span i18n="@@quizzRename">Rename</span>
+    </button>
+    <button mat-menu-item (click)="settings(q)">
+      <mat-icon>tune</mat-icon>
+      <span i18n="@@quizzSettings">Settings</span>
+    </button>
+    <a mat-menu-item [routerLink]="['/quizzes', q.id, 'leaderboards']">
+      <mat-icon>leaderboard</mat-icon>
+      <span i18n="@@quizzLeaderboards">Leaderboards</span>
+    </a>
+    <button mat-menu-item class="menu-danger" (click)="remove(q)">
+      <mat-icon>delete_outline</mat-icon>
+      <span i18n="@@quizzDelete">Delete</span>
+    </button>
+  </ng-template>
+</mat-menu>

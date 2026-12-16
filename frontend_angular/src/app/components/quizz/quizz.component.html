@@ -1,0 +1,170 @@
+<div class="page">
+  <a class="back-link" routerLink="/quizzes">
+    <mat-icon>arrow_back</mat-icon>
+    <span i18n="@@navMyQuizzes">My quizzes</span>
+  </a>
+
+  @if (notFound) {
+    <div class="card empty">
+      <h2 i18n="@@quizzNotFound">This quiz doesn't exist</h2>
+      <p i18n="@@quizzNotFoundText">It may have been deleted.</p>
+      <a matButton="filled" routerLink="/quizzes" i18n="@@backToQuizzes">Back to my quizzes</a>
+    </div>
+  }
+
+  @if (quizz; as q) {
+    <header class="head">
+      <div class="head-text">
+        <h1>
+          <button type="button" class="title-btn" (click)="rename()" i18n-title="@@quizzRename" title="Rename">{{ q.quizz }}</button>
+        </h1>
+        <p class="sub">
+          <span i18n="@@quizzQuestionCount">{questions.length, plural, =0 {No questions} =1 {1 question} other {{{questions.length}} questions}}</span>
+          @if (q.param_shuffle_questions) {
+            <span class="chip"><mat-icon>shuffle</mat-icon><span i18n="@@quizzShuffledQuestions">Questions shuffled</span></span>
+          }
+          @if (q.param_shuffle_choices) {
+            <span class="chip"><mat-icon>shuffle</mat-icon><span i18n="@@quizzShuffledChoices">Choices shuffled</span></span>
+          }
+          @if (unfinished() > 0) {
+            <span class="chip warn"><mat-icon>error_outline</mat-icon><span i18n="@@quizzUnfinished">{unfinished(), plural, =1 {1 question to finish} other {{{unfinished()}} questions to finish}}</span></span>
+          }
+        </p>
+      </div>
+      <div class="head-actions">
+        <button matButton="outlined" (click)="settings()" i18n-aria-label="@@quizzSettings" aria-label="Settings">
+          <mat-icon>tune</mat-icon>
+          <span class="lbl" i18n="@@quizzSettings">Settings</span>
+        </button>
+        <a matButton="outlined" [routerLink]="['/quizzes', q.id, 'leaderboards']" i18n-aria-label="@@quizzLeaderboards" aria-label="Leaderboards">
+          <mat-icon>leaderboard</mat-icon>
+          <span class="lbl" i18n="@@quizzLeaderboards">Leaderboards</span>
+        </a>
+        <button mat-icon-button [matMenuTriggerFor]="quizzMenu" i18n-aria-label="@@moreActions" aria-label="More actions">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <button matButton="filled" class="play" (click)="play()" [disabled]="!questions.length || starting">
+          <mat-icon>play_arrow</mat-icon>
+          <span i18n="@@quizzPlay">Play</span>
+        </button>
+      </div>
+    </header>
+
+    <ol class="qlist">
+      @for (question of questions; track question.id; let i = $index) {
+        <li class="qcard card">
+          <div class="qhead">
+            <span class="qnum c{{ i % 4 }}">{{ i + 1 }}</span>
+            @if (editing === 'q' + question.id) {
+              <input class="edit qtext-edit" [(ngModel)]="draft" maxlength="80" autocomplete="off" appAutofocus
+                     (keydown.enter)="saveEdit()" (keydown.escape)="cancelEdit()" (blur)="saveEdit()"
+                     i18n-aria-label="@@questionText" aria-label="Question">
+            } @else {
+              <button type="button" class="qtext" (click)="startEdit('q' + question.id, question.question)">{{ question.question }}</button>
+            }
+            <div class="qtools">
+              <button mat-icon-button (click)="manageMedia(question)" [class.has-media]="!!question.media"
+                      [matTooltip]="question.media ? mediaTooltip : addMediaTooltip" [attr.aria-label]="question.media ? mediaTooltip : addMediaTooltip">
+                <mat-icon>{{ question.media ? mediaIcon(question.media.type, question.media.extension) : 'add_photo_alternate' }}</mat-icon>
+              </button>
+              <button mat-icon-button [matMenuTriggerFor]="questionMenu" [matMenuTriggerData]="{ question: question }" [matMenuTriggerRestoreFocus]="false" i18n-aria-label="@@moreActions" aria-label="More actions">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+            </div>
+          </div>
+
+          @if (question.media || question.choices.length < 2 || !hasCorrect(question)) {
+            <div class="qmeta">
+              @if (question.media; as m) {
+                <button type="button" class="chip media" (click)="manageMedia(question)">
+                  <mat-icon>{{ mediaIcon(m.type, m.extension) }}</mat-icon>
+                  <span class="fname">{{ m.filename }}.{{ m.extension }}</span>
+                  @if (question.listen_first && m.type !== 'image') {
+                    <span class="opt" i18n="@@chipListenFirst">· listen first</span>
+                  }
+                  @if (question.progressive_image && m.type === 'image') {
+                    <span class="opt" i18n="@@chipProgressive">· progressive</span>
+                  }
+                </button>
+              }
+              @if (question.choices.length < 2) {
+                <span class="chip warn" i18n="@@questionNeedsChoices">At least 2 choices needed</span>
+              } @else if (!hasCorrect(question)) {
+                <span class="chip warn" i18n="@@questionNeedsCorrect">No right answer yet</span>
+              }
+            </div>
+          }
+
+          <ul class="choices">
+            @for (choice of question.choices; track choice.id) {
+              <li class="choice" [class.correct]="choice.is_correct">
+                <button type="button" class="tick" (click)="toggleCorrect(choice)" [attr.aria-pressed]="choice.is_correct"
+                        [matTooltip]="choice.is_correct ? rightTooltip : markRightTooltip" [attr.aria-label]="choice.is_correct ? rightTooltip : markRightTooltip">
+                  <mat-icon>{{ choice.is_correct ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+                </button>
+                @if (editing === 'c' + choice.id) {
+                  <input class="edit ctext-edit" [(ngModel)]="draft" maxlength="80" autocomplete="off" appAutofocus
+                         (keydown.enter)="saveEdit()" (keydown.escape)="cancelEdit()" (blur)="saveEdit()"
+                         i18n-aria-label="@@choiceText" aria-label="Choice">
+                } @else {
+                  <button type="button" class="ctext" (click)="startEdit('c' + choice.id, choice.choice)">{{ choice.choice }}</button>
+                }
+                <button type="button" class="del" (click)="deleteChoice(question, choice)" i18n-aria-label="@@choiceDelete" aria-label="Delete this choice">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </li>
+            }
+            <li class="choice add">
+              <mat-icon>add</mat-icon>
+              <input [id]="'add-choice-' + question.id" [(ngModel)]="newChoice[question.id]" maxlength="80" autocomplete="off"
+                     (keydown.enter)="addChoice(question)" (blur)="addChoice(question)"
+                     i18n-placeholder="@@choiceAdd" placeholder="Add a choice"
+                     i18n-aria-label="@@choiceAdd" aria-label="Add a choice">
+            </li>
+          </ul>
+        </li>
+      }
+    </ol>
+
+    <form class="add-q card" (ngSubmit)="addQuestion()">
+      <span class="qnum ghost">{{ questions.length + 1 }}</span>
+      <input name="newQuestion" [(ngModel)]="newQuestion" maxlength="80" autocomplete="off"
+             i18n-placeholder="@@questionAddPlaceholder" placeholder="Write a new question…"
+             i18n-aria-label="@@questionAddLabel" aria-label="New question">
+      <button matButton="filled" type="submit" [disabled]="!newQuestion.trim() || adding">
+        <span i18n="@@questionAdd">Add the question</span>
+      </button>
+    </form>
+    @if (!questions.length) {
+      <p class="tip" i18n="@@quizzTip">Tip: click a text to change it, and the circle in front of a choice to mark the right answer. A question can have several right answers.</p>
+    }
+  }
+</div>
+
+<mat-menu #quizzMenu="matMenu" xPosition="before">
+  <button mat-menu-item (click)="rename()">
+    <mat-icon>edit</mat-icon>
+    <span i18n="@@quizzRename">Rename</span>
+  </button>
+  <button mat-menu-item class="menu-danger" (click)="removeQuizz()">
+    <mat-icon>delete_outline</mat-icon>
+    <span i18n="@@quizzDeleteMenu">Delete the quiz</span>
+  </button>
+</mat-menu>
+
+<mat-menu #questionMenu="matMenu" xPosition="before">
+  <ng-template matMenuContent let-question="question">
+    <button mat-menu-item (click)="startEdit('q' + question.id, question.question)">
+      <mat-icon>edit</mat-icon>
+      <span i18n="@@questionEdit">Edit the question</span>
+    </button>
+    <button mat-menu-item (click)="manageMedia(question)">
+      <mat-icon>perm_media</mat-icon>
+      <span i18n="@@questionMedia">Media</span>
+    </button>
+    <button mat-menu-item class="menu-danger" (click)="deleteQuestion(question)">
+      <mat-icon>delete_outline</mat-icon>
+      <span i18n="@@questionDelete">Delete the question</span>
+    </button>
+  </ng-template>
+</mat-menu>

@@ -1,14 +1,49 @@
-<div class="home-content">
-  <h1 i18n>Welcome to Share your Quiz App</h1>
-  <p i18n>Please log in to start managing your quizzes.</p>
-  <p i18n>If you want to take part in a quiz, follow the link shared by the quiz owner.</p>
-</div>
+<div class="page home">
+  <section class="hero">
+    <div class="hero-text">
+      <span class="logo-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <h1 i18n="@@homeTitle">Quiz night, on the big screen.</h1>
+      <p class="lead" i18n="@@homeLead">Write your questions, with images, sounds or videos. Launch the game on a TV or a projector: the players answer with their phone and watch the scores move live.</p>
+      <div class="cta">
+        @if (authService.isAuthenticated()) {
+          <a matButton="filled" routerLink="/quizzes">
+            <span i18n="@@homeMyQuizzes">Go to my quizzes</span>
+            <mat-icon iconPositionEnd>arrow_forward</mat-icon>
+          </a>
+        } @else {
+          <a matButton="filled" routerLink="/register" i18n="@@homeSignUp">Create a free account</a>
+          <a matButton="outlined" routerLink="/login" i18n="@@navLogin">Log in</a>
+        }
+      </div>
+    </div>
 
-<div class="home-buttons">
-  @if (!authService.isAuthenticated()) {
-    <button mat-stroked-button color="primary" routerLink="/login" i18n>Login</button>
-  }
-  @if (authService.isAuthenticated()) {
-    <button mat-stroked-button color="primary" routerLink="/quizzes" i18n>Manage your quizzes</button>
-  }
+    <form class="join card" (ngSubmit)="join()">
+      <h2 i18n="@@homeJoinTitle">Join a game</h2>
+      <p i18n="@@homeJoinText">Type the code shown on the big screen, or scan its QR code.</p>
+      <label class="visually-hidden" for="join-code" i18n="@@gameCode">Code</label>
+      <div class="join-row">
+        <input id="join-code" name="code" class="code" [ngModel]="code" (ngModelChange)="setCode($event)"
+               size="6" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABC123">
+        <button matButton="filled" type="submit" [disabled]="code.length !== 6" i18n="@@homeJoin">Join</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="steps">
+    <div class="step">
+      <span class="n c0">1</span>
+      <h3 i18n="@@homeStep1Title">Write</h3>
+      <p i18n="@@homeStep1Text">Questions, their choices, one or more right answers. Add an image, a sound or a video when you like.</p>
+    </div>
+    <div class="step">
+      <span class="n c1">2</span>
+      <h3 i18n="@@homeStep2Title">Launch</h3>
+      <p i18n="@@homeStep2Text">Open the game on the big screen. The players come in with the QR code; you lead the pace.</p>
+    </div>
+    <div class="step">
+      <span class="n c2">3</span>
+      <h3 i18n="@@homeStep3Title">Play</h3>
+      <p i18n="@@homeStep3Text">Right and fast earns the most points. Keep the scores in a leaderboard, game after game.</p>
+    </div>
+  </section>
 </div>

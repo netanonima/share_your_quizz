@@ -1,60 +1,63 @@
-<h2 mat-dialog-title i18n>Media management</h2>
-<mat-dialog-content class="mat-typography">
-  @if (data && mediaKind) {
-    <div class="options">
-      <h3 i18n="@@mediaOptionsTitle">Options during the game</h3>
-      @if (mediaKind === 'sound') {
-        <mat-checkbox [(ngModel)]="listenFirst" i18n="@@mediaListenFirst">Play the media before showing the choices</mat-checkbox>
-        <p class="hint" i18n="@@mediaListenFirstHint">The players listen first; the choices appear when you click “Show the choices”.</p>
-      } @else {
-        <mat-checkbox [(ngModel)]="progressiveImage" i18n="@@mediaProgressive">Progressive image</mat-checkbox>
-        <p class="hint" i18n="@@mediaProgressiveHint">The image starts blurred and gets sharp in 20 seconds.</p>
-      }
+<h2 mat-dialog-title i18n="@@mediaTitle">Media of the question</h2>
+<mat-dialog-content>
+  <input #fileInput type="file" class="visually-hidden" accept="image/*,audio/*,video/*" (change)="fileChanged($event)" tabindex="-1">
+
+  @if (current && !file) {
+    <div class="current">
+      <span class="kind"><mat-icon>{{ kindIcon }}</mat-icon></span>
+      <span class="name">
+        <b>{{ current.filename }}.{{ current.extension }}</b>
+        <span>{{ kindLabel }}</span>
+      </span>
+      <button matButton="text" type="button" (click)="fileInput.click()" i18n="@@mediaReplace">Replace</button>
     </div>
-  }
-  @if (data) {
-    <div>
-      <h3 i18n>Media deleting</h3>
-      <p i18n>You are going to delete the file :</p>
-      <p><strong>{{ data.filename }}.{{ data.extension }}</strong></p>
-    </div>
-  }
-  @if (!data) {
-    <div>
-      <h3 i18n>Adding media</h3>
-      <p i18n>Use this form if you want to add a media on your question. </p>
-      <p i18n>Every audio, video and image files are allowed. </p>
-    </div>
-  }
-  @if (!data) {
-    <form [formGroup]="manageMediaForm" class="form-fields" @fadeInOut (ngSubmit)="submitValue()">
-      <div>
-        <input type="file" id="fileInput" #fileInputRef (change)="fileChanged($event)" style="display: none" />
-        <mat-form-field appearance="outline" class="custom-file-input">
-          <input matInput [value]="fileName" readonly placeholder="-" disabled/>
-          <mat-icon matSuffix (click)="triggerFileInput()">attach_file</mat-icon>
-          @if ((manageMediaForm.get('file')?.invalid)) {
-            <mat-error>
-              {{getErrorMessage('file')}}
-            </mat-error>
-          }
-        </mat-form-field>
+
+    @if (mediaKind === 'sound') {
+      <div class="option">
+        <mat-checkbox [(ngModel)]="listenFirst">
+          <span class="label" i18n="@@mediaListenFirst">Play the media before showing the choices</span>
+        </mat-checkbox>
+        <p class="help" i18n="@@mediaListenFirstHint">The players listen first; the choices appear when you click “Show the choices”.</p>
       </div>
-    </form>
+    }
+    @if (mediaKind === 'image') {
+      <div class="option">
+        <mat-checkbox [(ngModel)]="progressiveImage">
+          <span class="label" i18n="@@mediaProgressive">Progressive image</span>
+        </mat-checkbox>
+        <p class="help" i18n="@@mediaProgressiveHint">The image starts blurred and gets sharp in 20 seconds.</p>
+      </div>
+    }
+  } @else {
+    <button type="button" class="drop" [class.over]="dragOver" [class.has-file]="!!file"
+            (click)="fileInput.click()"
+            (dragover)="$event.preventDefault(); dragOver = true"
+            (dragleave)="dragOver = false"
+            (drop)="dropped($event)">
+      @if (file) {
+        <mat-icon>{{ fileIcon }}</mat-icon>
+        <b>{{ file.name }}</b>
+        <span>{{ fileSize }} · <u i18n="@@mediaChooseAnother">choose another file</u></span>
+      } @else {
+        <mat-icon>upload_file</mat-icon>
+        <b i18n="@@mediaDrop">Drop a file here or click to choose one</b>
+        <span i18n="@@mediaKinds">Image, sound or video</span>
+      }
+    </button>
+    @if (error) {
+      <p class="error">{{ error }}</p>
+    }
   }
 </mat-dialog-content>
-<mat-dialog-actions align="end">
-  <button mat-button mat-dialog-close i18n>Cancel</button>
-  @if (!data) {
-    <button mat-button color="accent" (click)="resetForm()" i18n>Reset form</button>
+<mat-dialog-actions>
+  @if (current && !file) {
+    <button matButton="text" class="btn-danger" type="button" (click)="remove()" i18n="@@mediaRemove">Remove the media</button>
   }
-  @if (!data) {
-    <button mat-button [mat-dialog-close]="true" color="primary" (click)="submitValue()" [disabled]="manageMediaForm.invalid" cdkFocusInitial i18n>Send file</button>
-  }
-  @if (data) {
-    <button mat-button [mat-dialog-close]="true" color="warn" (click)="submitErasing()" i18n>Delete file</button>
-  }
-  @if (data && mediaKind) {
-    <button mat-flat-button color="primary" (click)="submitOptions()" cdkFocusInitial i18n="@@mediaSaveOptions">Save options</button>
+  <span class="grow"></span>
+  <button matButton="text" type="button" mat-dialog-close i18n="@@cancel">Cancel</button>
+  @if (file) {
+    <button matButton="filled" type="button" (click)="upload()" [disabled]="reading" i18n="@@mediaSend">Send</button>
+  } @else if (current) {
+    <button matButton="filled" type="button" (click)="submitOptions()" i18n="@@save">Save</button>
   }
 </mat-dialog-actions>

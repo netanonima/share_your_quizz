@@ -1,148 +1,166 @@
-.companyName{
-  font-size: 100%;
-}
-
-a{
-  text-decoration: none;
-  font-size: 80%;
-  white-space: normal;
-}
-
-button{
-  font-size: 110%;
-  min-width: min-content;
-}
-
-.example-icon {
-  padding: 0 14px;
-}
-
-.example-spacer {
-  flex: 1 1 auto;
-}
-
-mat-sidenav{
-  z-index: 3;
-  width: 250px;
-}
-
-a.current {
-  background-color: #34349d;
-}
-
-.normal-buttons a{
-  margin: 0px 5px;
-}
-
-.normal-buttons a:hover {
-  background-color: #262675;
-}
-
-mat-toolbar {
-  position: fixed;
-  top: 0;
-  width: 100%;
-  z-index: 2;
-}
-
-mat-sidenav-container{
+.shell {
   display: flex;
   flex-direction: column;
-  margin-top: 10px;
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
-.mat-sidenav-content {
+.main {
   flex: 1;
-  margin-top: 64px;
-  height: calc(100vh - 64px);
-  overflow-y: auto; /* Permettre le défilement vertical si nécessaire */
-  padding-top: 0px;
-  text-align: center;
 }
 
-.language-menu{
-  width: auto !important;
-  padding: 0 5px;
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: rgba(244, 243, 238, 0.92);
+  backdrop-filter: saturate(1.4) blur(8px);
+  border-bottom: 1px solid var(--c-line);
 }
 
-.language-menu-item{
-  margin: 0 0px;
-  padding: 0px;
-}
+.top-in {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: var(--page-w);
+  height: 60px;
+  margin: 0 auto;
+  padding: 0 24px;
+  box-sizing: border-box;
 
-.language-menu-item img{
-  position: relative;
-  top: 7px;
-  left: 23px;
-}
-
-.language-selector {
-  position: relative;
-}
-
-.language-selector img {
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-}
-
-.language-selector button {
-  border-radius: 50%;
-}
-
-.language-icon{
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-}
-
-.language-text{
-  position: relative;
-  top: 2px;
-  left: 34px;
-}
-
-footer{
-  position: fixed;
-  bottom: 0;
-  width: 100%;
-  background-color: #6a6ae3;
-  color: white;
-  text-align: center;
-  padding: 10px 0px;
-}
-
-@media (max-width: 600px) {
-  .mat-sidenav-content {
-    margin-top: 0;
-    padding-top: 0;
+  @media (max-width: 600px) {
+    height: 56px;
+    padding: 0 12px 0 16px;
+    gap: 4px;
   }
 }
 
-.router-content{
-  overflow-y: auto;
-  margin-bottom: 115px;
-  min-height: 50%;
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: 16px;
+  color: var(--c-ink);
+  text-decoration: none;
+
+  .logo-mark { --s: 10px; }
 }
 
-.fill {
-  width: 100%;
+.brand-name {
+  font-family: var(--font-display);
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.nav {
+  display: flex;
   height: 100%;
 }
 
-.column {
-  display: flex;
-  flex-direction: column;
-}
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 4px;
+  border-bottom: 2px solid transparent;
+  box-sizing: border-box;
+  color: var(--c-ink-2);
+  font-size: 14.5px;
+  font-weight: 500;
+  text-decoration: none;
 
-@media (min-width: 960px) {
-  .mobile-only {
-    display: none !important;
+  &:hover { color: var(--c-ink); }
+  &.on {
+    color: var(--c-ink);
+    border-bottom-color: var(--c-ink);
   }
 }
 
-@media (max-width: 959.98px) {
-  .desktop-only {
-    display: none !important;
+.grow { flex: 1; }
+
+.lang {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 36px;
+  padding: 0 6px 0 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--c-ink-2);
+  font: 600 13px var(--font);
+  letter-spacing: 0.04em;
+  cursor: pointer;
+
+  .mat-icon { font-size: 18px; width: 18px; height: 18px; }
+  &:hover { background: var(--c-sunk); color: var(--c-ink); }
+}
+
+.avatar {
+  width: 36px;
+  height: 36px;
+  margin-left: 4px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--c-ink);
+  color: #fff;
+  font: 700 15px var(--font-display);
+  cursor: pointer;
+
+  &:hover { background: #2c2e36; }
+}
+
+.top-btn {
+  --mat-button-filled-container-height: 36px;
+  --mat-button-text-container-height: 36px;
+}
+
+@media (max-width: 480px) {
+  .hide-xs,
+  .nav { display: none; }
+  .brand { margin-right: 8px; }
+}
+
+@media (max-width: 400px) {
+  .brand-name { font-size: 16px; }
+}
+
+// Menus are rendered outside the component: these styles are global.
+::ng-deep {
+  .lang-item {
+    display: inline-flex;
+    gap: 12px;
+
+    b {
+      width: 22px;
+      color: var(--c-muted);
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      line-height: 20px;
+    }
+  }
+
+  .mat-mdc-menu-item.current .lang-item b { color: var(--c-ink); }
+
+  .menu-head {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    padding: 8px 16px 10px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid var(--c-line);
+  }
+
+  .menu-label {
+    color: var(--c-muted);
+    font-size: 12px;
+  }
+
+  .menu-user {
+    font-weight: 600;
+    font-size: 14.5px;
   }
 }

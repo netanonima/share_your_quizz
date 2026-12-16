@@ -1,33 +1,26 @@
-<h1 i18n>Account confirmation</h1>
-<form [formGroup]="confirmAccountForm" class="form-fields" @fadeInOut (ngSubmit)="confirmAccount()">
-  <div>
-    <mat-form-field>
-      <mat-label i18n>Enter your username</mat-label>
-      <input matInput placeholder="yourNickname" formControlName="username" required>
-      <mat-icon matSuffix>person_outline</mat-icon>
-      @if ((confirmAccountForm.get('username')?.invalid)) {
-        <mat-error>
-          {{getErrorMessage('username')}}
-        </mat-error>
-      }
-    </mat-form-field>
-  </div>
+<div class="auth">
+  <div class="auth-card">
+    <h1 i18n="@@confirmTitle">Confirm your account</h1>
+    @if (fromLink) {
+      <p class="lead" i18n="@@confirmLeadUser">One click and the account {{ form.value.username }} is ready.</p>
+    } @else {
+      <p class="lead" i18n="@@confirmLead">Enter your username and the code from the e-mail.</p>
+    }
 
-  <div>
-    <mat-form-field>
-      <mat-label i18n>Enter your password</mat-label>
-      <input type="password" matInput placeholder="********" formControlName="confirmationToken" required>
-      <mat-icon matSuffix>password_outline</mat-icon>
-      @if ((confirmAccountForm.get('confirmationToken')?.invalid)) {
-        <mat-error>
-          {{getErrorMessage('confirmationToken')}}
-        </mat-error>
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      @if (!fromLink) {
+        <mat-form-field>
+          <mat-label i18n="@@usernameLabel">Username</mat-label>
+          <input matInput formControlName="username" autocomplete="username" autocapitalize="none">
+          <mat-error>{{ error('username') }}</mat-error>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label i18n="@@codeFromEmail">Code from the e-mail</mat-label>
+          <input matInput formControlName="confirmationToken" autocomplete="off">
+          <mat-error>{{ error('confirmationToken') }}</mat-error>
+        </mat-form-field>
       }
-    </mat-form-field>
+      <button matButton="filled" class="submit" type="submit" [disabled]="sending" i18n="@@confirmSubmit">Confirm my account</button>
+    </form>
   </div>
-
-  <div class="form-buttons">
-    <button type="submit" mat-stroked-button color="primary" [disabled]="confirmAccountForm.invalid" i18n>Confirm this account</button>
-    <button mat-stroked-button color="accent" (click)="cancel()" i18n>Cancel</button>
-  </div>
-</form>
+</div>
