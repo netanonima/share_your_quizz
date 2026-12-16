@@ -20,10 +20,13 @@ Everything else can be rebuilt from this repository:
 4. Restore the data:
    - copy a `.sql` dump into `data/db-init/`: it is imported automatically on the first start;
    - copy the media into `data/media/` (it must contain `quizzesMedias/...`).
+   - a dump from before December 2026 needs the upgrade script: see
+     [Upgrading a database from an older version](#upgrading-a-database-from-an-older-version).
 5. Start: `docker compose up -d --build`
 6. Configure the reverse proxy:
    - `www.your-domain` -> port `FRONTEND_HOST_PORT` (8414 by default);
-   - `api.your-domain` -> port `BACKEND_HOST_PORT` (8413 by default), **with WebSocket support enabled** (live games).
+   - `api.your-domain` -> port `BACKEND_HOST_PORT` (8413 by default), **with WebSocket support enabled**
+     (live games use Socket.IO on `/socket.io/`).
    - the proxy must send the `X-Forwarded-For` header (`TRUST_PROXY=1` in `.env`):
      login and account routes are limited to 10 requests per minute and per IP, and
      without it every visitor would share the proxy's IP.
@@ -37,6 +40,47 @@ change it if you deploy on your own domain.
     docker compose up -d --build
 
 Only the containers whose code changed are recreated. The database and the media are left untouched.
+When a release adds an SQL script in `deploy/`, run it first (see below).
+
+## Upgrading a database from an older version
+
+Production runs with `DB_SYNCHRONIZE=false`: the backend never changes the tables by itself.
+The scripts in `deploy/` do it. They can be run again safely.
+
+| Script | Brings |
+| --- | --- |
+| `deploy/upgrade-2026-12-new-game.sql` | unique usernames and e-mails, media options of the questions, leaderboards |
+
+1. Back up the database (dump below) and stop the old backend.
+2. Start the database alone: `docker compose up -d db`
+3. Run the script:
+
+       docker compose exec -T db sh -c 'mariadb -uroot -p"$MARIADB_ROOT_PASSWORD" share_your_quizz' < deploy/upgrade-2026-12-new-game.sql
+
+   (or paste it in phpMyAdmin, SQL tab). Its first two queries list duplicate usernames and
+   e-mails: if they show rows, the next step fails; sort out those accounts and run it again.
+4. Check that the media paths stored in the database start with the backend's `MEDIA_PATH`
+   (`/var/www/media` in the container): the backend refuses to read or delete anything outside it.
+
+       SELECT DISTINCT LEFT(file_path, 40) FROM media;
+
+   If they start with another folder, rewrite the prefix, e.g.:
+
+       UPDATE media SET file_path = REPLACE(file_path, '/old/folder/', '/var/www/media/');
+
+5. Start everything: `docker compose up -d --build`
+
+## After a deployment: checks
+
+- [ ] Log in, open a quizz, upload an image and a sound to a question.
+- [ ] Register a test account: the confirmation e-mail arrives and its link works.
+- [ ] Start a game and join it from a phone **on mobile data** (not the same Wi-Fi): this checks the
+      reverse proxy and its WebSocket support.
+- [ ] Play two questions with sound and video: the media play, the animations run.
+- [ ] Save the scores into a new leaderboard, open it from the quizzes list.
+- [ ] In phpMyAdmin, `SELECT ip FROM leaderboard_entry` shows the players' IPs, not the proxy's
+      (otherwise check `TRUST_PROXY` and the proxy's `X-Forwarded-For` header).
+- [ ] Delete the test leaderboard and the test account.
 
 ## Administration
 
