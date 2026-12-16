@@ -17,7 +17,6 @@ import { ChoicesModule } from './choices/choices.module';
 import { MediasModule } from './medias/medias.module';
 import { SessionsModule } from './sessions/sessions.module';
 import { AuthModule } from './auth/auth.module';
-import { PlaySocketsModule } from './play-sockets/play-sockets.module';
 import { GameModule } from './game/game.module';
 import { LeaderboardsModule } from './leaderboards/leaderboards.module';
 
@@ -49,7 +48,6 @@ import { LeaderboardsModule } from './leaderboards/leaderboards.module';
     MediasModule,
     SessionsModule,
     AuthModule,
-    PlaySocketsModule,
     GameModule,
     LeaderboardsModule,
   ],

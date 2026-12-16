@@ -1,6 +1,4 @@
-import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {NavigationEnd, Router} from "@angular/router";
-import {filter} from "rxjs";
+import {Component, ChangeDetectionStrategy} from '@angular/core';
 
 @Component({
     selector: 'app-root',
@@ -9,16 +7,4 @@ import {filter} from "rxjs";
     changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
-export class AppComponent implements OnInit{
-  showNavbar = true;
-
-  constructor(private router: Router) {}
-
-  ngOnInit() {
-    this.router.events.pipe(
-      filter(event => event instanceof NavigationEnd)
-    ).subscribe(() => {
-      this.showNavbar = !this.router.url.includes('(playOutlet:play)');
-    });
-  }
-}
+export class AppComponent {}

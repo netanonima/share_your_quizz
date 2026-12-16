@@ -26,8 +26,6 @@ import { MatSortModule } from "@angular/material/sort";
 import { MatDialogModule } from "@angular/material/dialog";
 import { DeleteConfirmationComponent } from './modal-dialogs/delete-confirmation/delete-confirmation.component';
 import { NewElementComponent } from './modal-dialogs/new-element/new-element.component';
-import { PlayComponent } from './components/play/play.component';
-import { QRCodeComponent } from 'angularx-qrcode';
 import { DragDropModule } from '@angular/cdk/drag-drop';
 import { QuestionsComponent } from './components/questions/questions.component';
 import { RenameElementComponent } from './modal-dialogs/rename-element/rename-element.component';
@@ -35,7 +33,6 @@ import { ChoicesComponent } from './components/choices/choices.component';
 import {MatTooltipModule} from "@angular/material/tooltip";
 import { ManageMediaComponent } from './modal-dialogs/manage-media/manage-media.component';
 import {MatMenuModule} from "@angular/material/menu";
-import { AnswerDistributionComponent } from './components/answer-distribution/answer-distribution.component';
 import { ManageQuizzParamsComponent } from './modal-dialogs/manage-quizz-params/manage-quizz-params.component';
 import {MatCheckboxModule} from "@angular/material/checkbox";
 
@@ -53,12 +50,10 @@ import {MatCheckboxModule} from "@angular/material/checkbox";
         PageNotFoundComponent,
         DeleteConfirmationComponent,
         NewElementComponent,
-        PlayComponent,
         QuestionsComponent,
         RenameElementComponent,
         ChoicesComponent,
         ManageMediaComponent,
-        AnswerDistributionComponent,
         ManageQuizzParamsComponent
     ],
     bootstrap: [AppComponent], imports: [BrowserModule,
@@ -76,7 +71,6 @@ import {MatCheckboxModule} from "@angular/material/checkbox";
         MatSortModule,
         MatDialogModule,
         FormsModule,
-        QRCodeComponent,
         MatTooltipModule,
         MatMenuModule,
         MatCheckboxModule], providers: [provideHttpClient(withXhr(), withInterceptorsFromDi())] })
