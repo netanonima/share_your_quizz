@@ -12,6 +12,8 @@ import { PageNotFoundComponent } from "./components/page-not-found/page-not-foun
 import { PlayComponent} from "./components/play/play.component";
 import {ChoicesComponent} from "./components/choices/choices.component";
 import {AnswerDistributionComponent} from "./components/answer-distribution/answer-distribution.component";
+import { HostComponent } from "./game/host/host.component";
+import { JoinComponent } from "./game/join/join.component";
 
 const routes: Routes = [
   {path: '', component: HomeComponent},
@@ -24,6 +26,9 @@ const routes: Routes = [
   {path: 'reset-password', component: ResetPasswordComponent},
   {path: 'reset-password-retrieve', component: ResetPasswordRetrieveComponent},
   {path: 'play', component: PlayComponent, outlet: 'playOutlet'},
+  {path: 'host/:sessionId', component: HostComponent},
+  {path: 'join/:code', component: JoinComponent},
+  {path: 'join', component: JoinComponent},
   {path: '**', pathMatch: 'full', component: PageNotFoundComponent}
 ];
 

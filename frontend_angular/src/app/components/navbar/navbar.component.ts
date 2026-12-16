@@ -1,5 +1,6 @@
 import {Component, OnInit, ChangeDetectionStrategy} from '@angular/core';
-import {provideRouter, Router} from "@angular/router";
+import {NavigationEnd, provideRouter, Router} from "@angular/router";
+import {filter} from "rxjs";
 import {AuthService} from "../../services/auth/auth.service";
 import {MatSnackBar} from "@angular/material/snack-bar";
 import moment from 'moment';
@@ -16,6 +17,8 @@ import { MatSidenav } from '@angular/material/sidenav';
 })
 export class NavbarComponent implements OnInit{
   public currentLanguage: string = 'en';
+  /** The game screens (TV and phones) take the whole screen: no toolbar. */
+  public inGame = false;
 
   @ViewChild('sidenav') sidenav!: MatSidenav;
 
@@ -32,6 +35,11 @@ export class NavbarComponent implements OnInit{
     protected readonly provideRouter = provideRouter;
 
     ngOnInit() {
+      const isGame = (url: string) => /^\/(host|join)(\/|$|\?)/.test(url);
+      this.inGame = isGame(this.router.url);
+      this.router.events
+        .pipe(filter((e) => e instanceof NavigationEnd))
+        .subscribe((e) => (this.inGame = isGame((e as NavigationEnd).urlAfterRedirects)));
       const now = moment();
       const expiresAt = moment(localStorage.getItem('expires_at'));
       if(now.isAfter(expiresAt)){

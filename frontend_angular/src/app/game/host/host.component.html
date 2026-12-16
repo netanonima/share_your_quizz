@@ -1,0 +1,243 @@
+<div class="g-root host">
+  <div class="stage" [style.transform]="'translate(-50%, -50%) scale(' + scale() + ')'">
+    @if (state(); as s) {
+      <header class="top">
+        @if (s.phase === 'lobby' || s.phase === 'ended') {
+          <div class="brand">
+            <span class="logo" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span class="g-display">Share your quizz</span>
+          </div>
+          <span class="g-muted title">{{ s.title }}</span>
+        } @else if (s.phase === 'listening' || s.phase === 'question' || s.phase === 'reveal') {
+          <span class="g-display qnum" i18n="@@gameQuestionOf">Question <span class="accent">{{ s.questionIndex + 1 }}</span> / {{ s.questionCount }}</span>
+          <div class="g-progress" [style.grid-template-columns]="'repeat(' + s.questionCount + ', minmax(0, 1fr))'" aria-hidden="true">
+            @for (step of steps(); track $index) {
+              <span [class]="step"></span>
+            }
+          </div>
+          @if (s.phase === 'question' && s.question) {
+            <span class="pill">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#22b07d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+              <span i18n="@@gameAnsweredCount"><strong class="g-display">{{ s.question.answeredCount }}</strong> / {{ s.players.length }} answered</span>
+            </span>
+          } @else if (s.phase === 'listening') {
+            <span class="pill listen" i18n="@@gameListenFirst">Listen first</span>
+          }
+        } @else {
+          <span class="g-display h">{{ s.title }}</span>
+        }
+        <button type="button" class="icon-btn" (click)="fullscreen()" i18n-aria-label="@@gameFullscreen" aria-label="Full screen">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        </button>
+      </header>
+
+      <main class="main">
+        @switch (s.phase) {
+          @case ('lobby') {
+            <div class="lobby">
+              <section class="join">
+                <h1 class="g-display big" i18n="@@gameJoinTheGame">Join<br>the game</h1>
+                <div class="qr">
+                  <qrcode [qrdata]="joinUrl()" [width]="200" [margin]="0" [errorCorrectionLevel]="'M'"></qrcode>
+                </div>
+                <p class="g-muted or" i18n="@@gameOrGoTo">or go to <strong>{{ joinHost() }}</strong> with the code</p>
+                <div class="code" [attr.aria-label]="s.code">
+                  @for (l of codeLetters(); track $index) {
+                    <span class="g-display">{{ l }}</span>
+                  }
+                </div>
+              </section>
+              <section class="players">
+                <div class="players-head">
+                  <h2 class="g-display" i18n="@@gamePlayers">Players</h2>
+                  <span class="g-display count">{{ s.players.length }}</span>
+                </div>
+                @if (s.players.length === 0) {
+                  <p class="g-muted waiting" i18n="@@gameWaitingForPlayers">Waiting for the first players…</p>
+                }
+                <ul class="chips">
+                  @for (p of s.players; track p.id) {
+                    <li class="chip" [class.off]="!p.connected">
+                      <span class="avatar" [class]="avatar(p.pseudo)">{{ initial(p.pseudo) }}</span>
+                      <span class="name">{{ p.pseudo }}</span>
+                      <button type="button" class="kick" (click)="kick(p.id)" i18n-aria-label="@@gameKick" aria-label="Remove {{ p.pseudo }}">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                      </button>
+                    </li>
+                  }
+                </ul>
+                @if (s.players.length > 0) {
+                  <p class="g-muted hint" i18n="@@gameKickHint">Hover a player to remove them.</p>
+                }
+              </section>
+            </div>
+          }
+
+          @case ('listening') {
+            <ng-container *ngTemplateOutlet="question; context: { s: s }"></ng-container>
+          }
+          @case ('question') {
+            <ng-container *ngTemplateOutlet="question; context: { s: s }"></ng-container>
+          }
+
+          @case ('reveal') {
+            @if (s.question; as q) {
+              <h1 class="g-display qtext">{{ q.text }}</h1>
+              <div class="reveal" [class.many]="q.choices.length > 4">
+                @for (c of q.choices; track c.id; let i = $index) {
+                  <div class="tile" [class]="c.correct ? choiceClass(i) : 'wrong'" [class.right]="c.correct">
+                    <div class="tile-top">
+                      <g-shape [index]="i" [size]="28" [class]="c.correct ? '' : 'g-shape-' + (i % 4)" />
+                      <span class="g-display label">{{ c.text }}</span>
+                      @if (c.correct) {
+                        <span class="check" i18n-aria-label="@@gameRightAnswer" aria-label="Right answer" role="img">
+                          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#0b7a52" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+                        </span>
+                      }
+                    </div>
+                    <div class="tile-bottom">
+                      <div class="bar"><span [style.width.%]="(countOf(s, c.id) / maxCount()) * 100" [class]="c.correct ? '' : 'g-shape-' + (i % 4)"></span></div>
+                      <span class="g-display n">{{ countOf(s, c.id) }}</span>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          }
+
+          @case ('scoreboard') {
+            <h1 class="g-display h1" i18n="@@gameRankingAfter">Ranking <span class="sub">after question {{ s.questionIndex + 1 }} / {{ s.questionCount }}</span></h1>
+            <ol class="board">
+              @for (r of s.scoreboard; track r.id) {
+                <li [class.top3]="r.rank <= 3">
+                  <span class="g-display rank">{{ r.rank }}</span>
+                  <span class="avatar sm" [class]="avatar(r.pseudo)">{{ initial(r.pseudo) }}</span>
+                  <span class="name">{{ r.pseudo }}</span>
+                  <span class="move" [class.up]="move(r) > 0" [class.down]="move(r) < 0">
+                    @if (s.questionIndex > 0) {
+                      @if (move(r) > 0) { ▲ {{ move(r) }} } @else if (move(r) < 0) { ▼ {{ -move(r) }} } @else { – }
+                    }
+                  </span>
+                  <span class="g-display gain">@if (r.gain > 0) { +{{ r.gain }} }</span>
+                  <span class="g-display score">{{ fmt(r.score) }}</span>
+                </li>
+              }
+            </ol>
+          }
+
+          @case ('podium') {
+            <ng-container *ngTemplateOutlet="podiumTpl; context: { s: s }"></ng-container>
+          }
+
+          @case ('save') {
+            <div class="save g-card">
+              <h1 class="g-display" i18n="@@gameSaveTitle">Save the scores?</h1>
+              <p class="g-muted" i18n="@@gameSaveSub">{{ s.title }} · {{ s.players.length }} players</p>
+              <label class="option selected">
+                <input type="radio" name="board" checked>
+                <span class="opt-name" i18n="@@gameDontSave">Don't save</span>
+                <span class="g-muted" i18n="@@gameDontSaveHint">handy for a test game</span>
+              </label>
+              <button type="button" class="g-btn" (click)="finishWithoutSaving()" i18n="@@gameFinishWithoutSaving">Finish without saving</button>
+            </div>
+          }
+
+          @case ('ended') {
+            <div class="ended">
+              <h1 class="g-display big" i18n="@@gameOver">Game over</h1>
+              <p class="g-muted" i18n="@@gameThanks">Thanks for playing!</p>
+              <a class="g-btn" routerLink="/quizzes" i18n="@@gameBackToQuizzes">Back to my quizzes</a>
+            </div>
+          }
+        }
+      </main>
+
+      <footer class="bottom">
+        <span class="msg">
+          @if (error()) { <span class="g-error" role="alert">{{ errorText() }}</span> }
+          @else if (!connected()) { <span class="g-muted" i18n="@@gameReconnecting">Reconnecting…</span> }
+          @else if (s.phase === 'podium') {
+            <span class="g-muted rest">
+              @for (r of rest(); track r.id) { {{ r.rank }}. {{ r.pseudo }} {{ fmt(r.score) }}@if (!$last) { · } }
+            </span>
+          }
+        </span>
+        @if (continueLabel()) {
+          <g-continue [label]="continueLabel()" (pressed)="continue()" />
+        }
+      </footer>
+
+      @if (s.preload; as m) {
+        <div class="preload" aria-hidden="true">
+          @switch (m.type) {
+            @case ('image') { <img [src]="mediaUrl(m)" alt=""> }
+            @case ('audio') { <audio [src]="mediaUrl(m)" preload="auto"></audio> }
+            @case ('video') { <video [src]="mediaUrl(m)" preload="auto" muted></video> }
+          }
+        </div>
+      }
+    } @else {
+      <div class="ended">
+        @if (error()) {
+          <h1 class="g-display" role="alert">{{ errorText() }}</h1>
+          <a class="g-btn" routerLink="/quizzes" i18n="@@gameBackToQuizzes">Back to my quizzes</a>
+        } @else {
+          <div class="g-dots" aria-hidden="true"><span></span><span></span><span></span></div>
+          <p class="g-muted" i18n="@@gameOpening">Opening the game…</p>
+        }
+      </div>
+    }
+  </div>
+</div>
+
+<ng-template #question let-s="s">
+  @if (s.question; as q) {
+    <h1 class="g-display qtext">{{ q.text }}</h1>
+    <div class="qbody" [class.with-media]="!!q.media">
+      @if (q.media; as m) {
+        <figure class="media">
+          @switch (m.type) {
+            @case ('image') { <img [src]="mediaUrl(m)" alt=""> }
+            @case ('audio') {
+              <div class="audio">
+                <svg width="96" height="96" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                <audio [src]="mediaUrl(m)" controls autoplay></audio>
+              </div>
+            }
+            @case ('video') { <video [src]="mediaUrl(m)" controls autoplay playsinline></video> }
+          }
+        </figure>
+      }
+      @if (q.choicesVisible) {
+        <div class="choices" [class.grid]="!q.media" [class.many]="q.choices.length > 4">
+          @for (c of q.choices; track c.id; let i = $index) {
+            <div class="choice" [class]="choiceClass(i)">
+              <g-shape [index]="i" [size]="30" />
+              <span class="g-display">{{ c.text }}</span>
+            </div>
+          }
+        </div>
+      } @else {
+        <div class="hidden-choices">
+          <p class="g-muted" i18n="@@gameChoicesComeNext">The choices will appear when you click “Show the choices”.</p>
+        </div>
+      }
+    </div>
+  }
+</ng-template>
+
+<ng-template #podiumTpl let-s="s">
+  <h1 class="g-display h1" i18n="@@gameFinalResults">Final results</h1>
+  <div class="podium">
+    @for (p of podium(); track $index; let i = $index) {
+      @if (p) {
+        <div class="step" [class]="'place-' + p.rank">
+          <span class="avatar xl" [class]="avatar(p.pseudo)">{{ initial(p.pseudo) }}</span>
+          <span class="pname">{{ p.pseudo }}</span>
+          <span class="g-display pscore">{{ fmt(p.score) }} pts</span>
+          <div class="block"><span class="g-display">{{ p.rank }}</span></div>
+        </div>
+      }
+    }
+  </div>
+</ng-template>
